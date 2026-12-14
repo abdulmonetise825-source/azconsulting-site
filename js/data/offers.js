@@ -20,7 +20,7 @@ window.AZ_OFFERS = {
       placeholder: "bv. 65",
       offers: [{
         id: "internet", partner: "AZ Journey-partner", naam: "Zelfde snelheid, lagere prijs", korting: 25, eenheid: "per maand",
-        voordelen: ["Minstens 25% goedkoper", "Zelfde of snellere snelheid", "Modem/wifi inbegrepen", "Wij regelen de overstap"]
+        voordelen: ["Lagere prijs", "Zelfde of snellere snelheid", "Modem/wifi inbegrepen", "Wij regelen de overstap"]
       }]
     },
     {
@@ -43,7 +43,7 @@ window.AZ_OFFERS = {
       extraVeld: { id: "sims", label: "Aantal simkaarten", standaard: 1, min: 1, max: 8 },
       offers: [{
         id: "mobiel", partner: "AZ Journey-partner", naam: "Zelfde data & belminuten", korting: 25, eenheid: "per maand",
-        voordelen: ["Minstens 25% goedkoper", "Je nummer blijft behouden", "Sim of eSIM", "Roaming in de EU"]
+        voordelen: ["Lagere prijs", "Je nummer blijft behouden", "Sim of eSIM", "Roaming in de EU"]
       }]
     },
     {

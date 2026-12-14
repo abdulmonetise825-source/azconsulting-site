@@ -210,7 +210,7 @@
       calc.result = null;
       out.innerHTML = `<div class="c2-empty">
         <div class="c2-step"><i>2</i><div><h3>Zie meteen wat je bij ons betaalt</h3><p>Vul links in wat je nu per maand betaalt. Hier zie je direct je nieuwe prijs, per dienst.</p></div></div>
-        <div class="c2-guar">${icon("shield")}<div><b>Minstens 25% goedkoper</b><span>Voor dezelfde diensten die je nu al hebt. Lukt dat niet, dan zeggen we het eerlijk.</span></div></div>
+        <div class="c2-guar">${icon("shield")}<div><b>Zelfde diensten, lagere prijs</b><span>Lukt het niet goedkoper, dan zeggen we het eerlijk.</span></div></div>
         <a class="c2-alt" href="#factuur">${icon("upload")}<span><b>Geen zin om te typen?</b> Stuur een foto van je factuur, wij vergelijken voor je.</span>${icon("arrow")}</a>
       </div>`;
       return;
@@ -233,7 +233,7 @@
     // Garantie: minstens 25% goedkoper dan wat de klant invult
     rows.forEach((r) => {
       const max = Math.round(r.cur * 0.75 * 100) / 100;
-      if (r.nieuw > max) { r.nieuw = max; r.wat = "Zelfde dienst, minstens 25% goedkoper"; r.partner = "AZ Journey"; r.noot = ""; }
+      if (r.nieuw > max) { r.nieuw = max; r.wat = "Zelfde dienst, lagere prijs"; r.partner = "AZ Journey"; r.noot = ""; }
       r.nieuw = Math.round(r.nieuw * 100) / 100;
     });
     const nu = rows.reduce((s, r) => s + r.cur, 0), straks = rows.reduce((s, r) => s + r.nieuw, 0), winst = nu - straks;
@@ -772,7 +772,7 @@
             <div class="product-brand" style="margin-bottom:6px"><span>${esc(p.merk)}</span><span>${esc(catTitle(p.cat))}</span></div>
             <h3 id="pmTitle">${esc(p.naam)}</h3>
           </div>
-          ${opslagen.length > 1 ? `<div><span class="opt-label">Opslag</span><div class="opt-row">${opslagen.map((x, i) => `<button type="button" class="opt" data-o="${i}" aria-pressed="${i === st.o}">${esc(x)}${meer(i)}</button>`).join("")}</div>${st.o > 0 && !p.varianten ? `<p class="fineprint" style="margin:.5rem 0 0">Prijs hieronder geldt voor ${esc(opslagen[0])}. Voor ${esc(opslagen[st.o])} bevestigen we de prijs (ook onder de marktprijs) bij je aanvraag.</p>` : ""}</div>` : (opslagen[0] ? `<div><span class="opt-label">Opslag</span><div class="opt-row"><span class="opt" aria-pressed="true">${esc(opslagen[0])}</span></div></div>` : "")}
+          ${opslagen.length > 1 ? `<div><span class="opt-label">Opslag</span><div class="opt-row">${opslagen.map((x, i) => `<button type="button" class="opt" data-o="${i}" aria-pressed="${i === st.o}">${esc(x)}${meer(i)}</button>`).join("")}</div>${st.o > 0 && !p.varianten ? `<p class="fineprint" style="margin:.5rem 0 0">Prijs hieronder geldt voor ${esc(opslagen[0])}. Voor ${esc(opslagen[st.o])} bevestigen we de prijs bij je aanvraag.</p>` : ""}</div>` : (opslagen[0] ? `<div><span class="opt-label">Opslag</span><div class="opt-row"><span class="opt" aria-pressed="true">${esc(opslagen[0])}</span></div></div>` : "")}
           ${kleuren.length ? `<div><span class="opt-label">Kleur: <b class="kleur-naam">${esc(kleuren[st.k].naam)}</b></span><div class="opt-row">${kleuren.map((c, i) => `<button type="button" class="opt color" data-k="${i}" aria-pressed="${i === st.k}" title="${esc(c.naam)}" style="background:${esc(c.hex || "#888")}"></button>`).join("")}</div></div>` : ""}
           <div><span class="opt-label">Afbetaling</span><div class="opt-row">${SHOP.termijnen.map((t) => `<button type="button" class="opt" data-t="${t}" aria-pressed="${t === st.term}">${t} mnd</button>`).join("")}<button type="button" class="opt" data-t="1" aria-pressed="${st.term === 1}">In één keer</button></div></div>
           <div class="price-box">
@@ -1635,7 +1635,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       wel.hidden = false;
     }
     const kaarten = [
-      { ico: "shield", t: "Minstens 25% goedkoper", d: "Zelfde dienst, minstens 25% goedkoper dan je nu betaalt — op alles wat je bij ons indient.", cta: "Bereken je besparing", href: "#besparen" },
+      { ico: "shield", t: "Zelfde diensten, lagere prijs", d: "Voor alles wat je bij ons indient, zoeken we een goedkopere oplossing.", cta: "Bereken je besparing", href: "#besparen" },
       { ico: "handshake", t: "Gratis overstapservice", d: "Wij zeggen je oude contract op en regelen de hele overstap. Jij hoeft niets te doen.", cta: "Plan een gratis gesprek", href: "#afspraak" },
       { ico: "euro", t: "Afbetalen zonder rente", d: `Elk toestel in ${SHOP.termijnen.join(", ")} maanden, ${SHOP.jkp ? SHOP.jkp + "% JKP" : "0% JKP"}. Je betaalt nu niets.`, cta: "Naar de shop", href: "#shop" },
       { ico: "phone", t: "Bel mij gratis terug", d: "Laat je nummer achter en kies wanneer het jou past. Een adviseur belt je, zonder verplichtingen.", cta: "Terugbelverzoek", cb: true },
@@ -1749,7 +1749,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     // De code heeft een betekenis: NAAM + 4 (vrienden) + GRATIS (je abonnement) — lees je ook als "Sara for gratis".
     const code = (naam) => `${voornaam(naam) || "JIJ"}${doel}GRATIS`;
     const codeHTML = (naam) => `<span class="vc-n">${esc(voornaam(naam) || "JOUWNAAM")}</span><span class="vc-4">${doel}</span><span class="vc-g">GRATIS</span>`;
-    const deelTekst = (naam) => `Ik bespaar via AZ Journey op mijn internet, gsm en energie (minstens 25% goedkoper, zij regelen alles). Plan ook een gratis gesprek: ${site}#afspraak${naam ? ` en zeg dat je komt van ${String(naam).split(" ")[0]} (code ${code(naam)})` : ""}.`;
+    const deelTekst = (naam) => `Ik bespaar via AZ Journey op mijn internet, gsm en energie (zelfde diensten, lagere prijs, zij regelen alles). Plan ook een gratis gesprek: ${site}#afspraak${naam ? ` en zeg dat je komt van ${String(naam).split(" ")[0]} (code ${code(naam)})` : ""}.`;
 
     $("#navVr").textContent = `Verdien ${eur(max)}`; $("#navVr").hidden = false;
     const hv = $("#heroVr");
@@ -2158,7 +2158,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     const giga = window.AZ_PACKS?.internet?.find((i) => i.topdeal) || null;
     const V = ACT.vriend && ACT.vriend.actief ? ACT.vriend : null;
     const FAQ = [
-      { k: ["bespar", "goedkoper", "hoeveel", "prijs"], v: "Hoeveel kan ik besparen?", a: "Minstens 25% op dezelfde diensten. Vul je huidige prijzen in bij Besparen, dan zie je het meteen.", go: ["#besparen", "Naar de vergelijker"] },
+      { k: ["bespar", "goedkoper", "hoeveel", "prijs"], v: "Hoeveel kan ik besparen?", a: "Dat hangt af van wat je nu betaalt. Vul je huidige prijzen in bij Besparen, dan zie je het meteen.", go: ["#besparen", "Naar de vergelijker"] },
       { k: ["factuur", "rekening", "upload"], v: "Hoe stuur ik mijn factuur?", a: "Neem een foto of PDF van je factuur en stuur ze via de factuurcheck. We bellen je terug met je besparing.", go: ["#factuur", "Factuur sturen"] },
       giga && { k: ["pakket", "internet", "livebox", "giga", "aanrad"], v: "Welk pakket raden jullie aan?", a: `De ${giga.naam}: de snelste en op termijn de goedkoopste.`, go: ["#pakketten", "Bekijk de pakketten"] },
       WK && { k: ["300", "korting", "iphone", "welkom"], v: `Hoe werkt de ${eur(WK.korting)} korting?`, a: `Word klant met een internet- of gsm-abonnement en je krijgt ${eur(WK.korting)} korting op de ${(actieProduct || {}).naam || "actietoestel"}.`, go: ["#acties", "Bekijk de actie"] },
