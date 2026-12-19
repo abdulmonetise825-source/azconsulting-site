@@ -1,0 +1,22 @@
+[
+ {
+  "map": "carbon-zwart",
+  "naam": "Carbon Zwart",
+  "hex": "#1d1d1f"
+ },
+ {
+  "map": "robot-wit",
+  "naam": "Robot Wit",
+  "hex": "#f2f1ed"
+ },
+ {
+  "map": "rood",
+  "naam": "Rood",
+  "hex": "#c8102e"
+ },
+ {
+  "map": "blauw",
+  "naam": "Blauw",
+  "hex": "#1f4fbf"
+ }
+]

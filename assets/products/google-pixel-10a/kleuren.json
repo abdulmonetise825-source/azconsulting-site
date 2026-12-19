@@ -1,0 +1,17 @@
+[
+ {
+  "map": "zwart",
+  "naam": "Obsidiaan",
+  "hex": "#2a2b2d"
+ },
+ {
+  "map": "mist",
+  "naam": "Mist",
+  "hex": "#d6e2d6"
+ },
+ {
+  "map": "lavendel",
+  "naam": "Lavendel",
+  "hex": "#8e9be8"
+ }
+]

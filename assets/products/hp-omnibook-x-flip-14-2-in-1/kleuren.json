@@ -1,0 +1,17 @@
+[
+ {
+  "map": "blauw",
+  "naam": "Blauw",
+  "hex": "#243a63"
+ },
+ {
+  "map": "zilver",
+  "naam": "Zilver",
+  "hex": "#c9cacc"
+ },
+ {
+  "map": "bruin",
+  "naam": "Bruin",
+  "hex": "#5a3a30"
+ }
+]

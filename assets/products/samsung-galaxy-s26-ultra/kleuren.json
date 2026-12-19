@@ -1,0 +1,32 @@
+[
+ {
+  "map": "zwart",
+  "naam": "Zwart",
+  "hex": "#232325"
+ },
+ {
+  "map": "wit",
+  "naam": "Wit",
+  "hex": "#f2f1ed"
+ },
+ {
+  "map": "zilver",
+  "naam": "Zilver",
+  "hex": "#c9cacc"
+ },
+ {
+  "map": "hemelsblauw",
+  "naam": "Hemelsblauw",
+  "hex": "#bcd4e6"
+ },
+ {
+  "map": "kobaltviolet",
+  "naam": "Kobaltviolet",
+  "hex": "#3f3a6b"
+ },
+ {
+  "map": "rozegoud",
+  "naam": "Roségoud",
+  "hex": "#f1d9cc"
+ }
+]

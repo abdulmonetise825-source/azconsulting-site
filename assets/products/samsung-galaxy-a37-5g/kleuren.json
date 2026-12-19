@@ -1,0 +1,22 @@
+[
+ {
+  "map": "houtskool",
+  "naam": "Houtskool",
+  "hex": "#2f3033"
+ },
+ {
+  "map": "grijsgroen",
+  "naam": "Grijsgroen",
+  "hex": "#3d4a4a"
+ },
+ {
+  "map": "lavendel",
+  "naam": "Lavendel",
+  "hex": "#c9b8e6"
+ },
+ {
+  "map": "wit",
+  "naam": "Wit",
+  "hex": "#f2f1ed"
+ }
+]

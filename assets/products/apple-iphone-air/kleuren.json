@@ -1,0 +1,22 @@
+[
+ {
+  "map": "hemelsblauw",
+  "naam": "Hemelsblauw",
+  "hex": "#cfe0ee"
+ },
+ {
+  "map": "lichtgoud",
+  "naam": "Lichtgoud",
+  "hex": "#ece2c9"
+ },
+ {
+  "map": "wolkwit",
+  "naam": "Wolkwit",
+  "hex": "#f5f5f2"
+ },
+ {
+  "map": "spacezwart",
+  "naam": "Spacezwart",
+  "hex": "#2b2b2d"
+ }
+]

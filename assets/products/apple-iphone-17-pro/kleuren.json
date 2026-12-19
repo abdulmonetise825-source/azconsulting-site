@@ -1,0 +1,17 @@
+[
+ {
+  "map": "kosmisch-oranje",
+  "naam": "Kosmisch oranje",
+  "hex": "#e8792f"
+ },
+ {
+  "map": "diepblauw",
+  "naam": "Diepblauw",
+  "hex": "#363f57"
+ },
+ {
+  "map": "zilver",
+  "naam": "Zilver",
+  "hex": "#e6e6e3"
+ }
+]

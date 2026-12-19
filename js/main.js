@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AZ Journey — interactie
+   AZ Consulting — interactie
    ========================================================================== */
 (function () {
   "use strict";
@@ -16,13 +16,34 @@
   const loadSpecs = () => specsP || (specsP = new Promise((res) => {
     if (window.AZ_SPECS) { SPECS = window.AZ_SPECS; return res(); }
     const sc = document.createElement("script");
-    sc.src = "js/data/specs.js?v=16"; sc.async = true;
+    sc.src = "js/data/specs.js?v=16o"; sc.async = true;
     sc.onload = () => { SPECS = window.AZ_SPECS || {}; res(); }; sc.onerror = () => res();
     document.head.appendChild(sc);
   }));
 
   /* ---------- helpers ---------- */
-  const $ = (s, el = document) => el.querySelector(s);
+  // Losse pagina's: staat een blok (bv. #shopGrid) niet op deze pagina, dan krijgt de code
+  // een "spook"-element uit een los document. Zo werkt alles verder, zonder foutmeldingen
+  // en zonder dat er onzichtbaar foto's geladen worden.
+  const GHOST_DOC = document.implementation.createHTMLDocument("");
+  const $ = (s, el = document) => el.querySelector(s) ||
+    (el === document && /^#[\w-]+$/.test(s) ? GHOST_DOC.createElement("form") : null);
+  const opPagina = (id) => !!document.getElementById(id);
+  // waar staat elk onderdeel sinds de opsplitsing in pagina's (16/12/2026)
+  const PAGINA = { home: "index.html", acties: "index.html#acties", vrienden: "index.html#vrienden",
+    diensten: "diensten.html", pakketten: "diensten.html#pakketten", besparen: "besparen.html",
+    shop: "shop.html", afspraak: "afspraak.html", "over-ons": "over-ons.html", vacatures: "over-ons.html#vacatures" };
+  // oude links (bv. azconsulting.be/#afspraak of #shop/tv) blijven werken
+  { const h = location.hash.slice(1), id = h.split("/")[0];
+    if (id && PAGINA[id] && !opPagina(id)) location.replace(PAGINA[id].split("#")[0] + (h.includes("/") || PAGINA[id].includes("#") ? "#" + h : "")); }
+  // klik op een link naar een onderdeel van een andere pagina: ga naar die pagina
+  addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    const id = a.getAttribute("href").slice(1).split("/")[0];
+    if (!id || opPagina(id) || !PAGINA[id]) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    location.href = PAGINA[id] + (a.getAttribute("href").includes("/") ? "#" + a.getAttribute("href").slice(1) : "");
+  }, true);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const icon = (id) => `<svg><use href="#i-${id}"/></svg>`;
   const eur = (n, dec) => {
@@ -67,7 +88,7 @@
       return { demo: true };
     }
     const fd = new FormData();
-    fd.append("_subject", `AZ Journey — ${onderwerp}`);
+    fd.append("_subject", `AZ Consulting — ${onderwerp}`);
     fd.append("type", onderwerp);
     Object.entries(data).forEach(([k, v]) => fd.append(k, typeof v === "object" ? JSON.stringify(v, null, 2) : v));
     if (file) fd.append("cv", file, file.name);
@@ -160,7 +181,7 @@
      ====================================================================== */
   const calc = { values: {}, result: null };
   const cats = OFFERS.categorieen;
-  const HINT = { internet: "Alleen internet, zonder tv", tv: "Tv-abonnement en tv-opties", mobiel: "Alle gsm-abonnementen samen", elektriciteit: "Je maandelijks voorschot", gas: "Je maandelijks voorschot" };
+  const HINT = { internet: "Alleen internet, zonder tv", tv: "Tv-abonnement en tv-opties", mobiel: "Alle gsm-abonnementen samen", elektriciteit: "Uw maandelijks voorschot", gas: "Uw maandelijks voorschot" };
   const heeft = (id) => calc.values[id]?.prijs > 0;
 
   function renderCalcFields() {
@@ -209,9 +230,9 @@
     if (!rows.length) {
       calc.result = null;
       out.innerHTML = `<div class="c2-empty">
-        <div class="c2-step"><i>2</i><div><h3>Zie meteen wat je bij ons betaalt</h3><p>Vul links in wat je nu per maand betaalt. Hier zie je direct je nieuwe prijs, per dienst.</p></div></div>
+        <div class="c2-step"><i>2</i><div><h3>Zie meteen wat u bij ons betaalt</h3><p>Vul links in wat u nu per maand betaalt. Hier ziet u direct uw nieuwe prijs, per dienst.</p></div></div>
         <div class="c2-guar">${icon("shield")}<div><b>Zelfde diensten, lagere prijs</b><span>Lukt het niet goedkoper, dan zeggen we het eerlijk.</span></div></div>
-        <a class="c2-alt" href="#factuur">${icon("upload")}<span><b>Geen zin om te typen?</b> Stuur een foto van je factuur, wij vergelijken voor je.</span>${icon("arrow")}</a>
+        <a class="c2-alt" href="#factuur">${icon("upload")}<span><b>Geen zin om te typen?</b> Stuur een foto van uw factuur, wij vergelijken voor u.</span>${icon("arrow")}</a>
       </div>`;
       return;
     }
@@ -233,19 +254,19 @@
     // Garantie: minstens 25% goedkoper dan wat de klant invult
     rows.forEach((r) => {
       const max = Math.round(r.cur * 0.75 * 100) / 100;
-      if (r.nieuw > max) { r.nieuw = max; r.wat = "Zelfde dienst, lagere prijs"; r.partner = "AZ Journey"; r.noot = ""; }
+      if (r.nieuw > max) { r.nieuw = max; r.wat = "Zelfde dienst, lagere prijs"; r.partner = "AZ Consulting"; r.noot = ""; }
       r.nieuw = Math.round(r.nieuw * 100) / 100;
     });
     const nu = rows.reduce((s, r) => s + r.cur, 0), straks = rows.reduce((s, r) => s + r.nieuw, 0), winst = nu - straks;
     calc.result = rows.map((r) => ({ dienst: r.titel, huidig: r.cur, offer: `${r.partner} — ${r.wat}`, nieuw: r.nieuw, besparing: Math.round((r.cur - r.nieuw) * 100) / 100 }));
     out.innerHTML = `
-      <div class="c2-step"><i>2</i><div><h3>Dit betaal je bij ons</h3><p>Zelfde diensten, lagere prijs. Wij regelen de overstap.</p></div></div>
+      <div class="c2-step"><i>2</i><div><h3>Dit betaalt u bij ons</h3><p>Zelfde diensten, lagere prijs. Wij regelen de overstap.</p></div></div>
       <div class="c2-vs">
         <div class="c2-now"><small>Nu</small><b>${eur(nu, 2)}</b><small>per maand</small></div>
         <span class="c2-arrow">${icon("arrow")}</span>
-        <div class="c2-new"><small>Bij AZ Journey</small><b>${eur(straks, 2)}</b><small>per maand</small></div>
+        <div class="c2-new"><small>Bij AZ Consulting</small><b>${eur(straks, 2)}</b><small>per maand</small></div>
       </div>
-      <div class="c2-win">${icon("trend")}<span>Je bespaart <b>${eur(winst, 2)} per maand</b>, dat is <b>${eur(Math.round(winst * 12))} per jaar</b></span></div>
+      <div class="c2-win">${icon("trend")}<span>U bespaart <b>${eur(winst, 2)} per maand</b>, dat is <b>${eur(Math.round(winst * 12))} per jaar</b></span></div>
 
       <div class="c2-table" role="table" aria-label="Vergelijking per dienst">
         <div class="c2-tr c2-th" role="row"><span role="columnheader">Dienst</span><span role="columnheader">Nu</span><span role="columnheader">Bij ons</span></div>
@@ -259,7 +280,7 @@
         <button class="btn btn-primary" id="calcBook" type="button">Ja, ik wil dit voordeel <span class="arrow">${icon("arrow")}</span></button>
         <a class="btn btn-ghost" href="#factuur">${icon("upload")} Laat mijn factuur nakijken</a>
       </div>
-      <p class="c2-fine">Alle prijzen per maand, btw inbegrepen. Bij internet + gsm rekenen we met de prijs na de promoperiode, zodat je niet voor verrassingen staat.</p>`;
+      <p class="c2-fine">Alle prijzen per maand, btw inbegrepen. Bij internet + gsm rekenen we met de prijs na de promoperiode, zodat u niet voor verrassingen staat.</p>`;
     $("#calcBook").addEventListener("click", () => {
       const msg = $("#b-m");
       if (msg && !msg.value) msg.value = "Besparing berekend: " + rows.map((r) => `${r.titel} ${eur(r.cur, 2)} → ${eur(r.nieuw, 2)}`).join(", ") + ` (± ${eur(Math.round(winst * 12))}/jaar).`;
@@ -285,22 +306,26 @@
     });
     fIn.addEventListener("change", () => {
       const f = fIn.files[0];
-      if (f && !/\.(pdf|jpe?g|png|heic|webp)$/i.test(f.name)) { toast("Kies een foto of PDF van je factuur."); fIn.value = ""; }
-      fNaam.textContent = fIn.files[0] ? fIn.files[0].name : "Foto of PDF van je factuur";
+      if (f && !/\.(pdf|jpe?g|png|heic|webp)$/i.test(f.name)) { toast("Kies een foto of PDF van uw factuur."); fIn.value = ""; }
+      fNaam.textContent = fIn.files[0] ? fIn.files[0].name : "Foto of PDF van uw factuur";
       fForm.querySelector(".f-drop").classList.toggle("ok", !!fIn.files[0]);
     });
     fForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const A = window.AZ_AUTH;
+      if (A && A.actief && !A.gebruiker()) { toast("Maak eerst uw gratis account aan, daarna versturen we uw factuur."); setTimeout(() => { location.href = "account.html?nieuw=1&terug=" + encodeURIComponent((location.pathname.split("/").pop() || "index.html") + "#factuur"); }, 900); return; }
       if (!validate(fForm)) return;
       const btn = fForm.querySelector("button[type=submit]"); btn.disabled = true;
       try {
         const file = await verklein(fIn.files[0]);
-        if (file.size > 5 * 1024 * 1024) { toast("Je bestand is groter dan 5 MB."); btn.disabled = false; return; }
+        if (file.size > 5 * 1024 * 1024) { toast("Uw bestand is groter dan 5 MB."); btn.disabled = false; return; }
         const d = Object.fromEntries(new FormData(fForm)); delete d.bestand;
+        if (A && A.actief && A.gebruiker()) { d.klantaccount = A.gebruiker().uid; d.email = d.email || A.gebruiker().email; }
         const r = await submitForm("Factuur vergelijken", d, file);
+        if (A && A.actief && A.gebruiker()) { try { await A.bewaarAanvraag({ titel: "Factuurvergelijking", mandje: ["Factuur geüpload voor vergelijking"], factuurGeupload: true }); } catch {} }
         store.set("lead", 1);
-        fForm.outerHTML = successHTML(`Bedankt, ${esc(String(d.naam).split(" ")[0])}!`, "We hebben je factuur goed ontvangen. We vergelijken alles en bellen je terug met je persoonlijke besparing.", r.demo);
-      } catch (err) { toast("Versturen mislukt. Probeer opnieuw of stuur je factuur via WhatsApp."); btn.disabled = false; }
+        fForm.outerHTML = successHTML(`Bedankt, ${esc(String(d.naam).split(" ")[0])}!`, `We hebben uw factuur goed ontvangen. U krijgt meteen een bevestiging op ${esc(d.email || "uw e-mailadres")}, en uw persoonlijke vergelijking binnen 5 minuten (elke dag tussen 8 en 24 uur).`, r.demo);
+      } catch (err) { toast("Versturen mislukt. Probeer opnieuw of stuur uw factuur via WhatsApp."); btn.disabled = false; }
     });
   }
 
@@ -335,24 +360,33 @@
   const fromMin = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
   const taken = () => new Set([...(AGENDA.bezet || []), ...store.get("bezet", [])]);
 
-  // Agenda "vol": per dag een willekeurige (maar vaste) selectie van vrije uren.
-  // Zelfde datum = altijd dezelfde uren, zodat het niet verspringt bij herladen.
+  // Planning (eigenaar 19/12/2026):
+  //  - maandag en woensdag: niet beschikbaar voor klanten (andere afspraken)
+  //  - zaterdag en zondag: half open (om het uur één moment, de rest blijft vrij)
+  //  - dinsdag, donderdag, vrijdag: alle vrije uren mogen geboekt worden
   // Vaste Belgische feestdagen (MM-DD): geen afspraken.
   const FEESTDAGEN = ["01-01", "05-01", "07-21", "08-15", "11-01", "11-11", "12-25"];
-  function kiesUren(key, uren) {
-    if (FEESTDAGEN.includes(key.slice(5))) return [];
+  const GEEN_DAGEN = [1, 3];      // 1 = maandag, 3 = woensdag
+  const HALVE_DAGEN = [6, 7];     // 6 = zaterdag, 7 = zondag
+  function kiesUren(key, uren, wd) {
+    if (FEESTDAGEN.includes(key.slice(5)) || GEEN_DAGEN.includes(wd)) return [];
     uren = uren.filter((u) => u >= "09:00" && u <= "19:00");   // enkel kantooruren
-    let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-    const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
-    if (rnd() < .3) return [];                       // ± 3 op 10 dagen volzet
-    const n = 2 + Math.floor(rnd() * 4);             // 2 tot 5 vrije uren
-    return uren.map((u) => [rnd(), u]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]).sort();
+    if (HALVE_DAGEN.includes(wd)) uren = uren.filter((u) => toMin(u) % 120 === 0); // even uren: de helft
+    return uren;
+  }
+  // Wat er bij een dag in de kalender staat: niets (vrij), "Volzet" (alles echt geboekt) of "Niet beschikbaar".
+  function dagLabel(date) {
+    const key = ymd(date), wd = date.getDay() || 7;
+    if (date <= today || date > lastDay) return "";
+    if (slotsFor(date).length) return "";
+    if (FEESTDAGEN.includes(key.slice(5)) || GEEN_DAGEN.includes(wd) || (AGENDA.gesloten || []).includes(key)) return "Niet beschikbaar";
+    return "Volzet";
   }
   function slotsFor(date) {
     const key = ymd(date);
-    if (REMOTE) return kiesUren(key, (remoteSlots && remoteSlots[key]) || []);
-    if ((AGENDA.gesloten || []).includes(key)) return [];
     const wd = date.getDay() || 7;
+    if (REMOTE) return kiesUren(key, (remoteSlots && remoteSlots[key]) || [], wd);
+    if ((AGENDA.gesloten || []).includes(key)) return [];
     const blocks = (AGENDA.weekschema || {})[wd] || [];
     const minTime = Date.now() + (AGENDA.vooraf || 0) * 3600e3;
     const t = taken();
@@ -366,7 +400,7 @@
         res.push(hhmm);
       }
     });
-    return kiesUren(key, res);
+    return kiesUren(key, res, wd);
   }
 
   const DOW = ["ma", "di", "wo", "do", "vr", "za", "zo"];
@@ -384,8 +418,9 @@
       const inRange = date >= today && date <= lastDay;
       const avail = inRange && slotsFor(date).length > 0;
       const sel = book.date && ymd(book.date) === ymd(date);
-      const cls = ["cal-day", avail && "available", sel && "selected", +date === +today && "today"].filter(Boolean).join(" ");
-      html += `<button type="button" class="${cls}" data-d="${ymd(date)}" ${avail ? "" : "disabled"} aria-label="${date.toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long" })}${avail ? ", beschikbaar" : ""}">${d}</button>`;
+      const lbl = avail ? "" : dagLabel(date);
+      const cls = ["cal-day", avail && "available", sel && "selected", +date === +today && "today", lbl === "Volzet" && "is-vol", lbl === "Niet beschikbaar" && "is-dicht"].filter(Boolean).join(" ");
+      html += `<button type="button" class="${cls}" data-d="${ymd(date)}" ${avail ? "" : "disabled"} title="${lbl}" aria-label="${date.toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long" })}${avail ? ", beschikbaar" : lbl ? ", " + lbl.toLowerCase() : ""}">${d}${lbl ? `<small>${lbl === "Volzet" ? "vol" : "niet besch."}</small>` : ""}</button>`;
     }
     $("#calGrid").innerHTML = html;
   }
@@ -467,7 +502,7 @@
     });
     const wanneer = `${book.date.toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long" })} om ${book.time}`;
     const done = (tekst, demo) => {
-      $(".booking-main").innerHTML = successHTML("Je afspraak staat genoteerd!", tekst, demo);
+      $(".booking-main").innerHTML = successHTML("Uw afspraak staat genoteerd!", tekst, demo);
       $(".booking-main").style.display = "block";
     };
     try {
@@ -487,12 +522,12 @@
           if (j.bezet) { book.time = null; loadRemoteSlots(); }
           return;
         }
-        done(`${esc(t ? t.titel : "")} op ${wanneer}${j.adviseur ? ` met ${esc(j.adviseur)}` : ""}. Je ontvangt een agenda-uitnodiging op ${esc(data.email)}${book.type === "online" ? " met de link naar de Google Meet" : ""}.`, false);
+        done(`${esc(t ? t.titel : "")} op ${wanneer}${j.adviseur ? ` met ${esc(j.adviseur)}` : ""}. U ontvangt een agenda-uitnodiging op ${esc(data.email)}${book.type === "online" ? " met de link naar de Google Meet" : ""}.`, false);
         return;
       }
       const r = await submitForm("Nieuwe afspraak", data);
       const b = store.get("bezet", []); b.push(`${ymd(book.date)} ${book.time}`); store.set("bezet", b);
-      done(`${esc(t ? t.titel : "")} op ${wanneer}. We sturen je een bevestiging naar ${esc(data.email)}.`, r.demo);
+      done(`${esc(t ? t.titel : "")} op ${wanneer}. We sturen u een bevestiging naar ${esc(data.email)}.`, r.demo);
     } catch {
       btn.disabled = false; toast("Er ging iets mis. Probeer opnieuw of contacteer ons via WhatsApp.");
     }
@@ -576,11 +611,11 @@
     return (ps.find((p) => p.populair) || ps.find((p) => p.nieuw) || ps[0] || {}).foto;
   };
   const CAT_TXT = {
-    smartphone: "Galaxy, HONOR & meer", refurbished: "iPhone & Galaxy, als nieuw met garantie", eenvoudig: "Eenvoudig & robuust",
+    smartphone: "iPhone, Galaxy, HONOR & meer", internet: "Flybox, mobiele wifi & versterkers", eenvoudig: "Eenvoudig & robuust",
     smartwatch: "Slimme horloges & kids", audio: "Draadloos & met kabel", speaker: "Draagbare bluetooth-speakers",
-    opladen: "Snelladers, kabels & powerbanks", overig: "Trackers & accessoires",
-    gaming: "PlayStation 5 & Nintendo Switch 2", tv: "OLED, QLED & Mini LED van topmerken", laptop: "HP, Lenovo, ASUS, Dell & meer",
-    tablet: "Galaxy Tab, Lenovo & HONOR", pc: "Gaming-pc's & all-in-ones", monitor: "Gaming, werk & 4K", soundbar: "Dolby Atmos voor je tv",
+    opladen: "Originele Samsung-snelladers", overig: "Trackers & accessoires",
+    gaming: "PlayStation 5 & Xbox", tv: "OLED, QLED & Mini LED van topmerken", laptop: "MacBook, HP, Lenovo, ASUS & Samsung",
+    tablet: "iPad, Galaxy Tab & Lenovo", pc: "Gaming-pc's & all-in-ones", monitor: "Gaming, werk & 4K", soundbar: "Dolby Atmos voor uw tv",
   };
 
   function renderCats() {
@@ -621,7 +656,8 @@
     if (shop.sort === "low") list.sort((a, b) => a.prijs - b.prijs);
     else if (shop.sort === "high") list.sort((a, b) => b.prijs - a.prijs);
     else if (shop.sort === "az") list.sort((a, b) => `${a.merk} ${a.naam}`.localeCompare(`${b.merk} ${b.naam}`));
-    else list.sort((a, b) => rank(b) - rank(a) || b.prijs - a.prijs);
+    // standaard: smartphones chronologisch (nieuwste iPhone bovenaan, zie "volgorde" in products.js), daarna de rest
+    else list.sort((a, b) => (a.volgorde ?? 999) - (b.volgorde ?? 999) || rank(b) - rank(a) || b.prijs - a.prijs);
     return list;
   }
 
@@ -671,7 +707,7 @@
     $("#shopCount").textContent = list.length
       ? `${list.length} ${list.length === 1 ? "product" : "producten"}${shop.merk !== "all" && !shop.q.trim() ? " van " + shop.merk : ""}${pages > 1 ? ` · pagina ${shop.page} van ${pages}` : ""}`
       : "";
-    if (!list.length) { grid.innerHTML = `<div class="no-results aq-leeg">${icon("search")}<p><b>${shop.q.trim() ? `“${esc(shop.q.trim())}” staat niet online` : "Geen producten gevonden"}</b>Geen probleem: elk toestel kan je bij ons aanvragen, aan dezelfde scherpe prijs en ook in afbetaling.</p><button type="button" class="btn btn-primary" data-aanvraag="${esc(shop.q.trim())}">Vraag dit toestel aan <span class="arrow">${icon("arrow")}</span></button></div>`; $("#shopPager").innerHTML = ""; return; }
+    if (!list.length) { grid.innerHTML = `<div class="no-results aq-leeg">${icon("search")}<p><b>${shop.q.trim() ? `“${esc(shop.q.trim())}” staat niet online` : "Geen producten gevonden"}</b>Geen probleem: elk toestel kunt u bij ons aanvragen, aan dezelfde scherpe prijs en ook in afbetaling.</p><button type="button" class="btn btn-primary" data-aanvraag="${esc(shop.q.trim())}">Vraag dit toestel aan <span class="arrow">${icon("arrow")}</span></button></div>`; $("#shopPager").innerHTML = ""; return; }
     grid.innerHTML = list.slice(from, from + PAGE).map(cardHTML).join("");
     $("#shopPager").innerHTML = pages > 1 ? [
       `<button type="button" data-page="${shop.page - 1}" ${shop.page === 1 ? "disabled" : ""} aria-label="Vorige pagina">‹</button>`,
@@ -772,19 +808,19 @@
             <div class="product-brand" style="margin-bottom:6px"><span>${esc(p.merk)}</span><span>${esc(catTitle(p.cat))}</span></div>
             <h3 id="pmTitle">${esc(p.naam)}</h3>
           </div>
-          ${opslagen.length > 1 ? `<div><span class="opt-label">Opslag</span><div class="opt-row">${opslagen.map((x, i) => `<button type="button" class="opt" data-o="${i}" aria-pressed="${i === st.o}">${esc(x)}${meer(i)}</button>`).join("")}</div>${st.o > 0 && !p.varianten ? `<p class="fineprint" style="margin:.5rem 0 0">Prijs hieronder geldt voor ${esc(opslagen[0])}. Voor ${esc(opslagen[st.o])} bevestigen we de prijs bij je aanvraag.</p>` : ""}</div>` : (opslagen[0] ? `<div><span class="opt-label">Opslag</span><div class="opt-row"><span class="opt" aria-pressed="true">${esc(opslagen[0])}</span></div></div>` : "")}
+          ${opslagen.length > 1 ? `<div><span class="opt-label">Opslag</span><div class="opt-row">${opslagen.map((x, i) => `<button type="button" class="opt" data-o="${i}" aria-pressed="${i === st.o}">${esc(x)}${meer(i)}</button>`).join("")}</div>${st.o > 0 && !p.varianten ? `<p class="fineprint" style="margin:.5rem 0 0">Prijs hieronder geldt voor ${esc(opslagen[0])}. Voor ${esc(opslagen[st.o])} bevestigen we de prijs bij uw aanvraag.</p>` : ""}</div>` : (opslagen[0] ? `<div><span class="opt-label">Opslag</span><div class="opt-row"><span class="opt" aria-pressed="true">${esc(opslagen[0])}</span></div></div>` : "")}
           ${kleuren.length ? `<div><span class="opt-label">Kleur: <b class="kleur-naam">${esc(kleuren[st.k].naam)}</b></span><div class="opt-row">${kleuren.map((c, i) => `<button type="button" class="opt color" data-k="${i}" aria-pressed="${i === st.k}" title="${esc(c.naam)}" style="background:${esc(c.hex || "#888")}"></button>`).join("")}</div></div>` : ""}
           <div><span class="opt-label">Afbetaling</span><div class="opt-row">${SHOP.termijnen.map((t) => `<button type="button" class="opt" data-t="${t}" aria-pressed="${t === st.term}">${t} mnd</button>`).join("")}<button type="button" class="opt" data-t="1" aria-pressed="${st.term === 1}">In één keer</button></div></div>
           <div class="price-box">
             <div class="big">${st.term === 1 ? eur(pv.prijs, 2) : eur(m, 2) + "<small> /mnd</small>"}</div>
             ${st.term !== 1 ? `<div class="row"><span>${st.term} × ${eur(m, 2)}</span><b>Totaal ${eur(m * st.term, 2)}</b></div>` : ""}
             <div class="row"><span>Laagste marktprijs${opslagen.length > 1 ? " (" + esc(opslagen[st.o]) + ")" : ""}</span><span><s>${eur(pv.markt, 2)}</s></span></div>
-            <div class="row ok"><span>Jouw voordeel</span><b>−${eur(pv.markt - pv.prijs, 2)}</b></div>
+            <div class="row ok"><span>Uw voordeel</span><b>−${eur(pv.markt - pv.prijs, 2)}</b></div>
           </div>
-          ${welkomProduct(p) ? `<div class="pm-promo">${icon("gift")}<span><b>Nieuwe klant? Nog eens −${eur(WK.korting)}</b> als je er via ons een internet- of gsm-abonnement bij neemt${st.term === 1 ? ` (dan ${eur(pv.prijs - WK.korting, 2)})` : ` (dan ${eur(monthly(pv.prijs - WK.korting, st.term), 2)}/mnd)`}. De korting wordt automatisch verrekend in je mandje.</span></div>` : ""}
+          ${welkomProduct(p) ? `<div class="pm-promo">${icon("gift")}<span><b>Nieuwe klant? Nog eens −${eur(WK.korting)}</b> als u er via ons een internet- of gsm-abonnement bij neemt${st.term === 1 ? ` (dan ${eur(pv.prijs - WK.korting, 2)})` : ` (dan ${eur(monthly(pv.prijs - WK.korting, st.term), 2)}/mnd)`}. De korting wordt automatisch verrekend in uw mandje.</span></div>` : ""}
           ${V && ["smartphone", "refurbished", "smartwatch", "eenvoudig"].includes(p.cat) ? `<div><span class="opt-label">${esc(V.naam)} <small class="muted">· ${esc(V.uitleg)}</small></span><div class="opt-row"><button type="button" class="opt" data-v="" aria-pressed="${st.v === ""}">Geen</button><button type="button" class="opt" data-v="maand" aria-pressed="${st.v === "maand"}">${eur(V.maand, 2)} per maand</button><button type="button" class="opt" data-v="eenmalig" aria-pressed="${st.v === "eenmalig"}">${eur(V.eenmalig)} eenmalig</button></div></div>` : ""}
           <button class="btn btn-primary" type="button" id="pmAdd">In winkelmandje <span class="arrow">${icon("plus")}</span></button>
-          <p class="fineprint" style="margin:0">Je betaalt nu niets. We contacteren je om kleur, aanvraag en levering te bevestigen.</p>
+          <p class="fineprint" style="margin:0">U betaalt nu niets. We contacteren u om kleur, aanvraag en levering te bevestigen.</p>
         </div>
         ${specHTML(p)}`;
     };
@@ -813,7 +849,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     if (!window.AZ_SPECS) loadSpecs().then(() => { if ($("#productModal").classList.contains("open") && $("#pmTitle")?.textContent === p.naam) draw(); });
   }
 
-  function saveCart() { store.set("cart", cart); $("#cartCount").textContent = (cart.filter((c) => !c.type || c.type === "toestel").reduce((n, c) => n + (c.qty || 1), 0) + (cart.some((c) => ["int", "gsm", "extra"].includes(c.type)) ? 1 : 0)) || ""; }
+  function saveCart() { store.set("cart", cart); $("#cartCount").textContent = (cart.filter((c) => !c.type || c.type === "toestel" || c.type === "dienst").reduce((n, c) => n + (c.qty || 1), 0) + (cart.some((c) => ["int", "gsm", "extra"].includes(c.type)) ? 1 : 0)) || ""; }
   saveCart();
 
 
@@ -826,7 +862,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
   const drop = $("#cvDrop"), cvIn = $("#cvInput");
   const setFile = (f) => {
     if (!f) return;
-    if (f.size > 5 * 1024 * 1024) { toast("Je cv is groter dan 5 MB."); cvIn.value = ""; return; }
+    if (f.size > 5 * 1024 * 1024) { toast("Uw cv is groter dan 5 MB."); cvIn.value = ""; return; }
     if (!/\.(pdf|docx?)$/i.test(f.name)) { toast("Upload een PDF- of Word-bestand."); cvIn.value = ""; return; }
     drop.classList.add("has-file");
     $("#cvText").innerHTML = `<b>${esc(f.name)}</b> · ${(f.size / 1024).toFixed(0)} KB — klik om te wijzigen`;
@@ -847,16 +883,50 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     const data = Object.fromEntries(new FormData(f)); delete data.cv;
     try {
       const r = await submitForm("Sollicitatie klantenadviseur", data, cvIn.files[0]);
-      f.innerHTML = successHTML(`Bedankt, ${esc(data.voornaam)}!`, "We hebben je kandidatuur goed ontvangen. We evalueren je cv en laten je weten of we je uitnodigen voor een kennismakingsgesprek.", r.demo);
+      f.innerHTML = successHTML(`Bedankt, ${esc(data.voornaam)}!`, "We hebben uw kandidatuur goed ontvangen. We evalueren uw cv en laten u weten of we u uitnodigen voor een kennismakingsgesprek.", r.demo);
     } catch {
-      btn.disabled = false; toast("Versturen mislukt. Probeer opnieuw of mail ons je cv.");
+      btn.disabled = false; toast("Versturen mislukt. Probeer opnieuw of mail ons uw cv.");
     }
   });
 
   /* ======================================================================
+     BEOORDELINGEN — enkel echte klanten uit js/data/reviews.js
+     ====================================================================== */
+  (function beoordelingen() {
+    const lijst = $("#rvLijst"); if (!lijst) return;
+    const R = (window.AZ_REVIEWS || []).filter((r) => r && r.tekst && r.sterren);
+    const ster = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+    if (!R.length) {
+      lijst.innerHTML = `<p class="rv-leeg">Wij zijn net gestart en publiceren hier enkel echte beoordelingen van klanten. Bent u al door ons geholpen? Wij horen graag hoe het was.</p>`;
+    } else {
+      const gem = R.reduce((s, r) => s + Number(r.sterren), 0) / R.length;
+      const sam = $("#rvSamen");
+      sam.innerHTML = `<b>${gem.toFixed(1).replace(".", ",")}</b><span class="rv-st" aria-hidden="true">${ster(Math.round(gem))}</span><span>${R.length} ${R.length === 1 ? "beoordeling" : "beoordelingen"}</span>`;
+      sam.hidden = false;
+      lijst.innerHTML = R.map((r) => `<article class="rv-kaart">
+        <span class="rv-st" aria-label="${r.sterren} op 5">${ster(Number(r.sterren))}</span>
+        <p>${esc(r.tekst)}</p>
+        <footer><b>${esc(r.naam || "Klant")}</b>${r.gemeente ? ` · ${esc(r.gemeente)}` : ""}${r.dienst ? `<span>${esc(r.dienst)}</span>` : ""}</footer>
+      </article>`).join("");
+    }
+    const f = $("#rvForm"); if (!f) return;
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!f.querySelector("[name=sterren]:checked")) { toast("Kies eerst een score."); return; }
+      if (!validate(f)) return;
+      const btn = $("button[type=submit]", f); btn.disabled = true;
+      const data = Object.fromEntries(new FormData(f));
+      try {
+        const r = await submitForm("Nieuwe beoordeling", data);
+        f.innerHTML = successHTML(`Bedankt, ${esc(data.naam)}!`, "Wij hebben uw beoordeling ontvangen en zetten ze binnenkort op de website.", r.demo);
+      } catch { btn.disabled = false; toast("Versturen mislukt. Probeer het opnieuw."); }
+    });
+  })();
+
+  /* ======================================================================
      INTERACTIE & ANIMATIES
      ====================================================================== */
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = true; // rustig sjabloon: geen tellers of wisselende woorden (16/12/2026)
 
   // Scroll-voortgangsbalk
   const prog = $("#progress");
@@ -921,7 +991,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
   $$("[data-count]").forEach((el) => cntObs.observe(el));
 
   // 3D-tilt op kaarten + magnetische knoppen (alleen met muis)
-  if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  if (false) { // 3D-effecten uit: rustig sjabloon (16/12/2026)
     let pmE = null, pmRaf = 0;
     document.addEventListener("pointermove", (ev) => { pmE = ev; if (!pmRaf) pmRaf = requestAnimationFrame(() => { pmRaf = 0; pointerFx(pmE); }); }, { passive: true });
     const pointerFx = (e) => {
@@ -945,7 +1015,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
   }
 
   // The JOURNEY
-  const jBox = $("#journey"), jText = $("#journeyText");
+  const jBox = opPagina("journey") ? $("#journey") : null, jText = $("#journeyText");
   if (jBox) {
     const show = (b) => {
       $$(".jl", jBox).forEach((x) => x.classList.toggle("active", x === b));
@@ -967,7 +1037,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
   const vidObs = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       const v = e.target;
-      if (e.isIntersecting && !reduce) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause();
+      if (e.isIntersecting && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause();
     });
   }, { rootMargin: "0px", threshold: 0.05 });
   $$("video.bg-video").forEach((v) => { v.muted = true; vidObs.observe(v); });
@@ -978,26 +1048,47 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
   }), { rootMargin: "1000px 0px" });
   $$("video[data-poster]").forEach((v) => posterObs.observe(v));
 
-  // Diensten: tabbladen en "Vraag dit aan"
-  const dTabs = $("#dienstTabs");
-  if (dTabs) {
-    dTabs.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-tab]"); if (!b) return;
-      $$("[data-tab]", dTabs).forEach((x) => x.setAttribute("aria-selected", x === b));
-      $$(".dienst-panel").forEach((pnl) => { pnl.hidden = pnl.dataset.panel !== b.dataset.tab; if (!pnl.hidden) watchReveal(pnl); });
-    });
-    $("#dienstPanels").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-dienst]"); if (!b) return;
-      const msg = $("#b-m"); if (msg) msg.value = `Interesse in: ${b.dataset.dienst}`;
-      document.getElementById("afspraak").scrollIntoView({ behavior: "smooth" });
-      toast("We noteren je interesse — kies hieronder een moment.");
-    });
-  }
+  // Diensten: zie DIENSTEN (na het winkelmandje)
 
   /* ======================================================================
      PAKKETTEN (internet + gsm)
      ====================================================================== */
   const PK = window.AZ_PACKS;
+
+  /* ---------- DIENSTEN: gegevens + prijzen (js/data/diensten.js) ---------- */
+  const DS = window.AZ_DIENSTEN || { categorieen: [] };
+  function dienstVan(id) {
+    for (const cat of DS.categorieen) {
+      const d0 = cat.diensten.find((x) => x.id === id); if (!d0) continue;
+      const d = { ...d0, cat };
+      const a = d.actie || {};
+      if (a.type === "product") {
+        const p = (SHOP.producten || []).find((x) => x.id === a.id);
+        if (p) { d.prijs = p.prijs; d.ipv = p.marktprijs > p.prijs ? p.marktprijs : null; d.product = p; } else return null;
+      } else if (a.type === "pack" && d.prijs == null && PK && a.int) {
+        const r = packPrijs(a.int, a.L || 0, a.M || 0);
+        const ex = (a.extras || []).map((e) => PK.extras.find((x) => x.id === e)).filter(Boolean).reduce((s, x) => s + x.prijs, 0);
+        d.prijs = Math.round((r.prijs + ex) * 100) / 100;
+        d.ipv = r.ipv ? Math.round((r.ipv + ex) * 100) / 100 : null;
+        if (r.daarna && r.daarna !== r.prijs) d.noot = `daarna ${eur(r.daarna + ex, 2)}/mnd`;
+      }
+      return d;
+    }
+    return null;
+  }
+  const EENHEID = { mnd: "/maand", kwh: "per kWh", eenmalig: "eenmalig", gratis: "" };
+  // energie: prijs in euro per kWh -> tonen in eurocent (bv. 0.1889 -> "18,89 c€")
+  const cent = (v) => (Math.round(v * 10000) / 100).toFixed(2).replace(".", ",") + " c€";
+  function dienstPrijsTekst(d) {
+    if (d.eenheid === "gratis") return "Gratis";
+    const n = d.prijs < 0 ? "−" + eur(-d.prijs, 2) : d.eenheid === "kwh" ? cent(d.prijs) : eur(d.prijs, 2);
+    return d.eenheid === "mnd" ? n + "/mnd" : d.eenheid === "kwh" ? n + " per kWh" : n + " eenmalig";
+  }
+  function dienstPrijsHTML(d, kort) {
+    if (d.eenheid === "gratis") return `<strong>Gratis</strong><span>vrijblijvend</span>`;
+    const n = d.prijs < 0 ? "−" + eur(-d.prijs, 2) : d.eenheid === "kwh" ? cent(d.prijs) : eur(d.prijs, 2);
+    return `<strong>${n}<small>${d.eenheid === "mnd" ? "/mnd" : ""}</small></strong><span>${d.eenheid === "kwh" ? "per kWh (energieprijs Mega, incl. btw)" : d.eenheid === "eenmalig" ? "eenmalig" : kort ? "per maand" : ""}</span>`;
+  }
   if (PK && PK.actieEinde) {
     const dagen = Math.ceil((new Date(PK.actieEinde + "T23:59:59") - new Date()) / 864e5);
     if (dagen >= 0) PK.geldig = `Actie loopt nog ${dagen === 0 ? "tot vanavond" : dagen + " dag" + (dagen > 1 ? "en" : "")} (t.e.m. ${new Date(PK.actieEinde).toLocaleDateString("nl-BE")})`;
@@ -1060,14 +1151,14 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       const r = calcPack();
       const lijnen = [`${r.it.naam} (${r.it.snelheid})`, ...(pk.L ? [`${pk.L}× ${PK.gsm[0].naam}`] : []), ...(pk.M ? [`${pk.M}× ${PK.gsm[1].naam}`] : []), ...r.ex.map((x) => x.naam)];
       $("#packSummary").innerHTML = `
-        <span class="opt-label">Jouw pakket</span>
+        <span class="opt-label">Uw pakket</span>
         <ul class="pk-lines">${lijnen.map((l) => `<li>${icon("check")}${esc(l)}</li>`).join("")}</ul>
         <div class="pk-price"><b>${eur(r.totaal, 2)}</b><small>/maand</small></div>
         ${r.totaalDaarna ? `<p class="pk-after">Daarna ${eur(r.totaalDaarna, 2)}/maand (na 6 maanden)</p>` : ""}
         ${r.ipv ? `<p class="pk-after ok">Korting levenslang — i.p.v. <s>${eur(r.ipv + r.ex.reduce((s, x) => s + x.prijs, 0), 2)}</s></p>` : ""}
         <p class="pk-after">Opstart: altijd gratis</p>
         <button type="button" class="btn btn-primary" id="packAdd">In winkelmandje <span class="arrow">${icon("plus")}</span></button>
-        <p class="fineprint" style="margin:.6rem 0 0">Je betaalt nu niets. Een adviseur bevestigt je pakket.</p>`;
+        <p class="fineprint" style="margin:.6rem 0 0">U betaalt nu niets. Een adviseur bevestigt uw pakket.</p>`;
     };
     const drawAll = () => { drawInternet(); drawGsm(); drawExtras(); drawSummary(); };
     drawAll();
@@ -1123,7 +1214,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
   saveCart();
 
   const inBasket = (type, id) => cart.find((c) => c.type === type && c.id === id);
-  const count = () => cart.filter((c) => c.type === "toestel").reduce((s, c) => s + (c.qty || 1), 0) + (cart.some((c) => ["int", "gsm", "extra"].includes(c.type)) ? 1 : 0);
+  const count = () => cart.filter((c) => c.type === "toestel" || c.type === "dienst").reduce((s, c) => s + (c.qty || 1), 0) + (cart.some((c) => ["int", "gsm", "extra"].includes(c.type)) ? 1 : 0);
   function saveCartCount() { $("#cartCount").textContent = count() || ""; }
 
   function addToestel(p, opts = {}) {
@@ -1158,6 +1249,19 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     }
     const n = nL + nM, k = n >= 2 ? PK.tweedeGsmKorting : 0;
     return { int: null, nL, nM, ex, maand: Math.round((PK.gsm[0].prijs * nL + PK.gsm[1].prijs * nM - k + exSum) * 100) / 100, daarna: null, warn: "Deze gsm-prijzen gelden samen met internet. Kies ook een internetabonnement." };
+  }
+
+  // Sim-actie (eigenaar 19/12/2026): elke 3de sim 6 maanden gratis (3de, 6de, 9de…).
+  // De goedkoopste sims worden gratis. Enkel zichtbaar in het mandje.
+  const SIM_MAANDEN = 6;
+  function simActie() {
+    const prijzen = [];
+    const t = telecom();
+    if (t && PK) { for (let i = 0; i < t.nL; i++) prijzen.push(PK.gsm[0].prijs); for (let i = 0; i < t.nM; i++) prijzen.push(PK.gsm[1].prijs); }
+    cart.forEach((c) => { if (c.type !== "dienst") return; const d = dienstVan(c.id); if (d && d.cat.id === "mobiel" && d.eenheid === "mnd") prijzen.push(d.prijs); });
+    const n = prijzen.length, gratis = Math.floor(n / 3);
+    const korting = Math.round(prijzen.sort((a, b) => a - b).slice(0, gratis).reduce((s, p) => s + p, 0) * 100) / 100;
+    return { n, gratis, korting, nogNodig: n > 0 && n % 3 === 2 };
   }
 
   /* ---------- linkerkant: catalogus ---------- */
@@ -1197,7 +1301,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       </div>`;
     }).join("");
     return `<h4 class="bk-h">Internet <small>kies er één</small></h4>${intRows}
-      <h4 class="bk-h">Gsm-abonnementen <small>tot ${PK.maxGsm} per pack</small></h4>${gsmRows}
+      <h4 class="bk-h">Gsm-abonnementen <small>tot ${PK.maxGsm} per pack · elke 3de sim ${SIM_MAANDEN} maanden gratis</small></h4>${gsmRows}
       <h4 class="bk-h">Extra's <small>helemaal optioneel</small></h4>${exRows}
       <p class="fineprint">${esc(PK.geldig)}. Prijzen per maand, alle kortingen al afgetrokken.</p>`;
   }
@@ -1262,9 +1366,10 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     const t = telecom();
     const W = welkomStatus();
     const toestellen = cart.map((c, i) => [c, i]).filter(([c]) => c.type === "toestel");
-    if (!t && !toestellen.length) {
-      box.innerHTML = `<div class="bk-empty">${icon("bag")}<b>Je mandje is nog leeg</b><span>Kies hieronder een toestel of stel je internet- en gsm-pakket samen.</span></div>`;
-      foot.innerHTML = `<div class="bks"><h3 class="bks-title">Hulp nodig bij je keuze?</h3><p class="muted small">Een adviseur denkt gratis met je mee en zoekt de voordeligste combinatie.</p>
+    const dienstLijnen = cart.map((c, i) => [c, i, dienstVan(c.id)]).filter(([c, , d]) => c.type === "dienst" && d);
+    if (!t && !toestellen.length && !dienstLijnen.length) {
+      box.innerHTML = `<div class="bk-empty">${icon("bag")}<b>Uw mandje is nog leeg</b><span>Kies hieronder een toestel of stel uw internet- en gsm-pakket samen.</span></div>`;
+      foot.innerHTML = `<div class="bks"><h3 class="bks-title">Hulp nodig bij uw keuze?</h3><p class="muted small">Een adviseur denkt gratis met u mee en zoekt de voordeligste combinatie.</p>
         <a class="btn btn-primary full" href="#afspraak" data-bk-close>Plan een gratis gesprek <span class="arrow">${icon("arrow")}</span></a>
         <button type="button" class="bks-alt" data-callback>${icon("phone")} Bel mij gratis terug</button></div>`;
       $("#bkJump").hidden = true; return;
@@ -1288,11 +1393,11 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       const variant = [c.opslag || (p.opslag || "").split("/")[0].trim(), kl?.naam].filter(Boolean).map(esc).join(" · ");
       const promo = WK && welkomProduct(p) ? (W.ok && W.idx === i
         ? `<p class="bki-promo ok">${icon("check")} <span><b>Welkomstkorting −${eur(x.korting)}</b> toegepast</span></p>`
-        : `<div class="bki-promo">${icon("gift")}<span><b>Krijg ${eur(WK.korting)} korting op dit toestel</b> als je er een internet- of gsm-abonnement bij neemt.</span><button type="button" class="bk-link" data-tab="telecom" data-open-shop>Abonnement kiezen</button></div>`) : "";
+        : `<div class="bki-promo">${icon("gift")}<span><b>Krijg ${eur(WK.korting)} korting op dit toestel</b> als u er een internet- of gsm-abonnement bij neemt.</span><button type="button" class="bk-link" data-tab="telecom" data-open-shop>Abonnement kiezen</button></div>`) : "";
       return `<article class="bki">
         <div class="bki-top"><span class="bk-thumb">${x.foto ? thumbImg(x.foto, "", false) : x.kl?.hex ? kleurToestel(x.kl.hex, " sm", p.naam) : icon(catIcon(p.cat))}</span>
           <div class="bki-info"><b>${esc(p.merk)} ${esc(p.naam)}</b>${variant ? `<span class="bki-var">${variant}</span>` : ""}
-            ${x.voordeel >= 1 ? `<span class="bki-save">Je bespaart ${eur(Math.round(x.voordeel))}</span>` : ""}</div>
+            ${x.voordeel >= 1 ? `<span class="bki-save">U bespaart ${eur(Math.round(x.voordeel))}</span>` : ""}</div>
           <div class="bki-price">${c.termijn === 1
             ? `<strong>${eur(x.totaal, 2)}</strong><span>in één keer</span>`
             : `<strong>${eur(x.maand, 2)}<small>/mnd</small></strong><span>${c.termijn} maanden · totaal ${eur(x.totaal, 2)}</span>`}</div></div>
@@ -1309,6 +1414,13 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
         <div class="bki-actions"><button type="button" class="bk-link" data-opts="${p.id}">Productinfo</button><button type="button" class="bki-rm" data-rm="${i}">${icon("x")} Verwijderen</button></div>
       </article>`;
     }).join("");
+    html += dienstLijnen.map(([c, i, d]) => `<article class="bki">
+        <div class="bki-top"><span class="bk-thumb ico">${icon(d.cat.icoon || "check")}</span>
+          <div class="bki-info"><b>${esc(d.naam)}</b><span class="bki-var">${esc(d.cat.titel)}${d.noot ? " · " + esc(d.noot) : ""}</span></div>
+          <div class="bki-price">${dienstPrijsHTML(d, true)}</div></div>
+        <p class="bki-note">${icon("check")} ${d.eenheid === "kwh" ? "Alles inbegrepen · wij regelen de overstap" : "Wij regelen de aansluiting en de overstap"}</p>
+        <div class="bki-actions"><a class="bk-link" href="diensten.html#d-${esc(d.id)}" data-bk-close>Meer info</a><button type="button" class="bki-rm" data-rm="${i}">${icon("x")} Verwijderen</button></div>
+      </article>`).join("");
     box.innerHTML = html;
 
     // ---------- overzicht ----------
@@ -1323,53 +1435,106 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       if (x.verzE) { regels.push([`Verzekering ${x.p.naam}`, eur(x.verzE * c.qty, 2)]); once += x.verzE * c.qty; }
       voordeel += x.voordeel;
     });
+    dienstLijnen.forEach(([c, , d]) => {
+      regels.push([d.naam, dienstPrijsTekst(d)]);
+      if (d.eenheid === "mnd") maand += d.prijs; else if (d.eenheid === "eenmalig") once += d.prijs;
+      if (d.ipv && d.eenheid === "mnd") voordeel += (d.ipv - d.prijs) * 12;
+    });
+    const SA = simActie();
+    let maandDaarna = 0;
+    if (SA.gratis && SA.korting > 0) {
+      regels.push([`Sim-actie: ${SA.gratis} sim${SA.gratis > 1 ? "s" : ""} ${SIM_MAANDEN} maanden gratis`, `−${eur(SA.korting, 2)}/mnd`]);
+      maandDaarna = maand; maand = Math.max(0, maand - SA.korting);
+      voordeel += SA.korting * SIM_MAANDEN;
+    }
+    const simTip = SA.nogNodig
+      ? `<p class="bks-tip sim">${icon("gift")} <span><b>Sim-actie:</b> voeg nog 1 sim toe, die is ${SIM_MAANDEN} maanden gratis.</span></p>`
+      : SA.gratis ? `<p class="bks-tip sim ok">${icon("check")} <span><b>Sim-actie toegepast:</b> elke 3de sim is ${SIM_MAANDEN} maanden gratis.</span></p>` : "";
     const welkomTip = WK && !W.ok && W.idx === -1 && t
-      ? `<p class="bks-tip">${icon("gift")} <span>Nieuwe klant? Je krijgt <b>${eur(WK.korting)} korting</b> op de ${esc((vindToestel(WK.producten[0]) || {}).naam || "actietoestel")} bij je abonnement.</span></p>` : "";
+      ? `<p class="bks-tip">${icon("gift")} <span>Nieuwe klant? U krijgt <b>${eur(WK.korting)} korting</b> op de ${esc((vindToestel(WK.producten[0]) || {}).naam || "actietoestel")} bij uw abonnement.</span></p>` : "";
     foot.innerHTML = `
       <div class="bks">
         <h3 class="bks-title">Overzicht</h3>
         <ul class="bks-lines">${regels.map(([a, b]) => `<li><span>${esc(a)}</span><b>${b}</b></li>`).join("")}</ul>
         <div class="bks-tot">
-          ${maand ? `<div class="big"><span>Per maand</span><strong>${eur(maand, 2)}</strong></div>` : ""}
+          ${maand || maandDaarna ? `<div class="big"><span>Per maand${maandDaarna ? ` <small>(eerste ${SIM_MAANDEN} maanden)</small>` : ""}</span><strong>${eur(maand, 2)}</strong></div>` : ""}
+          ${maandDaarna ? `<div><span>Daarna per maand</span><strong>${eur(maandDaarna, 2)}</strong></div>` : ""}
           ${once ? `<div class="${maand ? "" : "big"}"><span>Eenmalig, bij levering</span><strong>${eur(once, 2)}</strong></div>` : ""}
-          ${voordeel >= 1 ? `<div class="save"><span>Jouw voordeel</span><strong>${eur(Math.round(voordeel))}</strong></div>` : ""}
+          ${voordeel >= 1 ? `<div class="save"><span>Uw voordeel</span><strong>${eur(Math.round(voordeel))}</strong></div>` : ""}
         </div>
-        ${welkomTip}
+        ${simTip}${welkomTip}
         <ul class="bks-trust">
-          <li>${icon("check")} Je betaalt nu niets</li>
+          <li>${icon("check")} U betaalt nu niets</li>
           <li>${icon("check")} Afbetalen zonder rente${SHOP.jkp ? "" : " (0% JKP)"}</li>
-          <li>${icon("check")} Wij regelen de overstap voor je</li>
-          <li>${icon("check")} Een adviseur belt je om alles te bevestigen</li>
+          <li>${icon("check")} Wij regelen de overstap voor u</li>
+          <li>${icon("check")} Een adviseur belt u om alles te bevestigen</li>
         </ul>
-        ${BK.step < 2 ? `<button type="button" class="btn btn-primary full bks-next" data-bk-step="2">Verder naar je gegevens <span class="arrow">${icon("arrow")}</span></button>
+        ${BK.step < 2 ? `<button type="button" class="btn btn-primary full bks-next" data-bk-step="2">Verder naar uw gegevens <span class="arrow">${icon("arrow")}</span></button>
         <button type="button" class="bks-alt" data-callback>${icon("phone")} Liever eerst even praten? Bel mij gratis terug</button>` : ""}
       </div>
-      ${BK.step >= 2 ? `<form id="cartForm" class="form-grid bk-form" novalidate>
-        <h3 class="bks-title full">Jouw gegevens <small>stap 2 van 3</small></h3>
-        <div class="field"><label for="c-n">Naam *</label><input class="input" id="c-n" name="naam" required autocomplete="name"></div>
-        <div class="field"><label for="c-g">GSM-nummer *</label><input class="input" id="c-g" name="gsm" type="tel" required autocomplete="tel" placeholder="04xx xx xx xx"></div>
-        <div class="field full"><label for="c-e">E-mail *</label><input class="input" id="c-e" name="email" type="email" required autocomplete="email"></div>
-        <div class="field full"><label for="c-a">Adres <small class="muted">(voor levering of installatie)</small></label><input class="input" id="c-a" name="adres" autocomplete="street-address"></div>
-        <div class="field full"><label for="c-m">Wanneer mogen we je bellen?</label><select class="select" id="c-m" name="belmoment"><option>Zo snel mogelijk</option><option>Voormiddag (9u – 12u)</option><option>Namiddag (12u – 17u)</option><option>Avond (17u – 20u)</option></select></div>
-        <div class="field full"><label for="c-b">Hoe wil je betalen? *</label><select class="select" id="c-b" name="betaalmethode" required>${(CFG.betaalmethodes || []).map((b) => `<option>${esc(b)}</option>`).join("")}</select></div>
-        <label class="checkbox full"><input type="checkbox" name="akkoord" required> Ja, contacteer mij om deze aanvraag te bevestigen.</label>
-        <button class="btn btn-primary full" type="submit" style="justify-content:space-between">Aanvraag gratis versturen <span class="arrow">${icon("arrow")}</span></button>
-        <p class="fineprint full">Dit is een vrijblijvende aanvraag: je zit nergens aan vast tot je alles samen met je adviseur bevestigt.</p>
-      </form>` : ""}`;
+      ${BK.step >= 2 ? stap2HTML() : ""}`;
     $("#bkJump").hidden = BK.step >= 2;
     $("#bkJump").innerHTML = `<span class="bkj-t"><small>${maand ? "Per maand" : "Totaal"}</small><b>${eur(maand || once, 2)}</b></span><span class="bkj-go">${BK.step < 2 ? "Verder" : "Gegevens"} ${icon("arrow")}</span>`;
   }
 
+
+  /* ---------- stap 2: gegevens. Met klantaccount (js/account.js) als accounts actief zijn ---------- */
+  function bewijsVelden() {
+    return `<fieldset class="full bk-bewijs"><legend>Uw huidige contract <small>(één van beide is nodig)</small></legend>
+        <div class="bk-keuze" role="radiogroup">
+          <label><input type="radio" name="bewijs" value="factuur" checked> Ik upload mijn factuur</label>
+          <label><input type="radio" name="bewijs" value="easyswitch"> Ik geef mijn klantnummer en Easy Switch-ID</label>
+        </div>
+        <div class="bk-b-factuur"><label class="f-drop" for="c-f">${icon("upload")}<b id="c-fn">Foto of PDF van uw laatste factuur</b><small>Klik om te kiezen · max. 5 MB</small>
+          <input type="file" id="c-f" name="factuur" accept="image/*,.pdf" class="sr-only"></label></div>
+        <div class="bk-b-es form-grid" hidden>
+          <div class="field"><label for="c-k">Klantnummer bij uw huidige operator</label><input class="input" id="c-k" name="klantnummer"></div>
+          <div class="field"><label for="c-x">Easy Switch-ID</label><input class="input" id="c-x" name="easyswitch" placeholder="bv. 12345678901"></div>
+          <p class="fineprint full">Uw Easy Switch-ID staat op uw factuur van internet of tv. Daarmee regelen wij de overstap, ook de opzegging bij uw huidige operator.</p>
+        </div>
+      </fieldset>`;
+  }
+  function stap2HTML() {
+    const A = window.AZ_AUTH;
+    if (A && A.actief && !A.gebruiker()) {
+      return `<div class="bks bk-gate"><h3 class="bks-title">Nog één stap: uw account</h3>
+        <p class="muted small">Om uw aanvraag in te dienen, maakt u een gratis account aan met uw e-mailadres en een wachtwoord. Zo kunt u uw aanvragen later opvolgen.</p>
+        <a class="btn btn-primary full" href="account.html?nieuw=1&terug=${encodeURIComponent(location.pathname.split("/").pop() || "index.html")}%23mandje">Account aanmaken <span class="arrow">${icon("arrow")}</span></a>
+        <a class="btn btn-light full" href="account.html?terug=${encodeURIComponent(location.pathname.split("/").pop() || "index.html")}%23mandje">Ik heb al een account: inloggen</a>
+        <p class="fineprint">Uw winkelmandje blijft bewaard.</p></div>`;
+    }
+    const ingelogd = A && A.actief && A.gebruiker();
+    const pr = (ingelogd && A.profiel()) || {};
+    const kop = ingelogd
+      ? `<div class="full bk-wie"><b>${esc((pr.voornaam || "") + " " + (pr.naam || ""))}</b><span>${esc(A.gebruiker().email)} · ${esc(pr.gsm || "")}</span><span>${esc([pr.straat, [pr.postcode, pr.gemeente].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</span><a href="account.html" class="bk-link">Mijn account</a></div>`
+      : `<div class="field"><label for="c-n">Naam *</label><input class="input" id="c-n" name="naam" required autocomplete="name"></div>
+        <div class="field"><label for="c-g">GSM-nummer *</label><input class="input" id="c-g" name="gsm" type="tel" required autocomplete="tel" placeholder="04xx xx xx xx"></div>
+        <div class="field full"><label for="c-e">E-mail *</label><input class="input" id="c-e" name="email" type="email" required autocomplete="email"></div>
+        <div class="field full"><label for="c-a">Adres <small class="muted">(voor levering of installatie)</small></label><input class="input" id="c-a" name="adres" autocomplete="street-address"></div>`;
+    return `<form id="cartForm" class="form-grid bk-form" novalidate>
+        <h3 class="bks-title full">Uw gegevens <small>stap 2 van 3</small></h3>
+        ${kop}
+        ${bewijsVelden()}
+        <div class="field full"><label for="c-m">Wanneer mogen we u bellen?</label><select class="select" id="c-m" name="belmoment"><option>Zo snel mogelijk</option><option>Voormiddag (9u – 12u)</option><option>Namiddag (12u – 17u)</option><option>Avond (17u – 20u)</option></select></div>
+        <div class="field full"><label for="c-b">Hoe wilt u betalen? *</label><select class="select" id="c-b" name="betaalmethode" required>${(CFG.betaalmethodes || []).map((b) => `<option>${esc(b)}</option>`).join("")}</select></div>
+        <label class="checkbox full"><input type="checkbox" name="akkoord" required> Ja, contacteer mij om deze aanvraag te bevestigen.</label>
+        <button class="btn btn-primary full" type="submit" style="justify-content:space-between">Aanvraag gratis versturen <span class="arrow">${icon("arrow")}</span></button>
+        <p class="fineprint full">Dit is een vrijblijvende aanvraag: u zit nergens aan vast tot u alles samen met uw adviseur bevestigt.</p>
+      </form>`;
+  }
+  window.addEventListener("az-auth", () => { if (basket.classList.contains("open") && BK.step >= 2 && !BK.sent) renderBasket(); });
   function samenvatting() {
     const lijnen = [];
     const t = telecom();
     if (t) lijnen.push(`${t.int ? "Love-pack " + t.int.naam : "Gsm-abonnementen"}: ${[t.nL ? t.nL + "× " + PK.gsm[0].naam : "", t.nM ? t.nM + "× " + PK.gsm[1].naam : "", ...t.ex.map((x) => x.naam)].filter(Boolean).join(", ")} — ${eur(t.maand, 2)}/mnd${t.daarna ? ", daarna " + eur(t.daarna, 2) : ""}`);
+    { const SA = simActie(); if (SA.gratis) lijnen.push(`Sim-actie: ${SA.gratis} sim(s) ${SIM_MAANDEN} maanden gratis (−€${SA.korting.toFixed(2)}/mnd)`); }
     const W = welkomStatus();
     cart.forEach((c, i) => {
       if (c.type !== "toestel") return;
       const x = lijnBedragen(c, i, W); if (!x) return;
       lijnen.push(`${c.qty}× ${x.p.merk} ${x.p.naam}${(c.opslag || (x.p.opslag || "").split("/")[0].trim()) ? " " + (c.opslag || x.p.opslag.split("/")[0].trim()) : ""}${x.kl ? " (" + x.kl.naam + ")" : ""} — ${c.termijn === 1 ? eur(x.totaal, 2) + " in één keer" : eur(x.maand, 2) + "/mnd × " + c.termijn}${x.korting ? " (welkomstkorting −" + eur(x.korting) + " verrekend)" : ""}${x.verzM ? " + verzekering " + eur(x.verzM, 2) + "/mnd" : ""}${x.verzE ? " + verzekering " + eur(x.verzE) + " eenmalig" : ""}`);
     });
+    cart.forEach((c) => { if (c.type !== "dienst") return; const d = dienstVan(c.id); if (d) lijnen.push(`Dienst: ${d.cat.titel} — ${d.naam} — ${dienstPrijsTekst(d)}${d.noot ? " (" + d.noot + ")" : ""}`); });
     return lijnen;
   }
 
@@ -1408,7 +1573,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       return;
     }
     if ((b = g("[data-bk-step]"))) { BK.step = +b.dataset.bkStep; renderBasket(); setTimeout(() => { $("#cartForm")?.scrollIntoView({ behavior: "smooth", block: "start" }); $("#c-n")?.focus({ preventScroll: true }); }, 60); return; }
-    if ((b = g("[data-bk-close-go]"))) { closeBasket(true); history.replaceState(null, "", "#vrienden"); $("#vrienden")?.scrollIntoView({ behavior: "smooth" }); e.preventDefault(); return; }
+    if ((b = g("[data-bk-close-go]"))) { closeBasket(true); if (!opPagina("vrienden")) { location.href = "index.html#vrienden"; return; } history.replaceState(null, "", "#vrienden"); $("#vrienden")?.scrollIntoView({ behavior: "smooth" }); e.preventDefault(); return; }
     if ((b = g("[data-verzset]"))) { cart[+b.dataset.verzset].verz = b.dataset.v; saveCart(); renderAll(); return; }
     if ((b = g("[data-add]"))) { const p = P.find((x) => x.id === b.dataset.add); addToestel(p); bump(); toast(leukToast(p.naam)); renderAll(); return; }
     if ((b = g("[data-opts]"))) { openProduct(b.dataset.opts); return; }
@@ -1444,20 +1609,133 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     else return;
     saveCart(); renderAll();
   });
+  basket.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.name === "bewijs") { const es = t.value === "easyswitch"; $(".bk-b-es", basket).hidden = !es; $(".bk-b-factuur", basket).hidden = es; }
+    if (t.id === "c-f") { $("#c-fn").textContent = t.files[0] ? t.files[0].name : "Foto of PDF van uw laatste factuur"; t.closest(".f-drop").classList.toggle("ok", !!t.files[0]); }
+  });
   basket.addEventListener("submit", async (e) => {
     if (e.target.id !== "cartForm") return;
     e.preventDefault();
     if (!validate(e.target)) return;
-    const data = Object.fromEntries(new FormData(e.target));
+    const fd = new FormData(e.target), file = fd.get("factuur");
+    const data = Object.fromEntries(fd); delete data.factuur;
+    const heeftFactuur = file && file.size > 0;
+    if (data.bewijs === "factuur" && !heeftFactuur) { toast("Upload uw factuur, of kies 'klantnummer en Easy Switch-ID'."); return; }
+    if (data.bewijs === "easyswitch" && (!String(data.klantnummer || "").trim() || !String(data.easyswitch || "").trim())) { toast("Vul uw klantnummer én Easy Switch-ID in."); return; }
+    if (heeftFactuur && file.size > 5 * 1024 * 1024) { toast("Uw bestand is groter dan 5 MB."); return; }
+    const A = window.AZ_AUTH;
+    if (A && A.actief && A.gebruiker()) {
+      const pr = A.profiel() || {};
+      Object.assign(data, { naam: `${pr.voornaam || ""} ${pr.naam || ""}`.trim(), email: A.gebruiker().email, gsm: pr.gsm || "", adres: [pr.straat, pr.postcode, pr.gemeente].filter(Boolean).join(" "),
+        geboortedatum: pr.geboortedatum || "", klantaccount: A.gebruiker().uid, emailBevestigd: A.gebruiker().emailVerified ? "ja" : "nog niet" });
+    }
     data.mandje = samenvatting();
     try {
-      const r = await submitForm("Aanvraag winkelmandje", data);
+      const r = await submitForm("Aanvraag winkelmandje", data, heeftFactuur ? file : undefined);
+      if (A && A.actief && A.gebruiker()) { try { await A.bewaarAanvraag({ titel: "Aanvraag via het winkelmandje", mandje: data.mandje, bewijs: data.bewijs, klantnummer: data.klantnummer || "", easyswitch: data.easyswitch || "", factuurGeupload: !!heeftFactuur, belmoment: data.belmoment || "" }); } catch {} }
       cart.length = 0; saveCart(); BK.sent = true; BK.step = 3;
-      $("#bkCart").innerHTML = successHTML("Aanvraag ontvangen!", `Bedankt${data.naam ? ", " + esc(String(data.naam).split(" ")[0]) : ""}! Een adviseur belt je ${esc(String(data.belmoment || "zo snel mogelijk").toLowerCase())} om alles te bevestigen. Je betaalt nu niets.`, r.demo);
-      $("#bkFoot").innerHTML = ACT.vriend && ACT.vriend.actief ? `<div class="bks vr-mini"><span class="aw-badge">${icon("team")} Vriendenactie</span><h3 class="bks-title">Ontvang ${eur(ACT.vriend.perVriend * ACT.vriend.doel)}</h3><p class="muted small">Breng ${ACT.vriend.doel} vrienden aan: ${eur(ACT.vriend.perVriend)} voor elke vriend die klant wordt. Zo maak je je abonnement makkelijk gratis.</p><a class="btn btn-primary full" href="#vrienden" data-bk-close-go>Vrienden aanbrengen <span class="arrow">${icon("arrow")}</span></a></div>` : ""; renderBasket(); renderCatalog();
+      $("#bkCart").innerHTML = successHTML("Aanvraag ontvangen!", `Bedankt${data.naam ? ", " + esc(String(data.naam).split(" ")[0]) : ""}! Een adviseur belt u ${esc(String(data.belmoment || "zo snel mogelijk").toLowerCase())} om alles te bevestigen. U betaalt nu niets.`, r.demo);
+      $("#bkFoot").innerHTML = ACT.vriend && ACT.vriend.actief ? `<div class="bks vr-mini"><span class="aw-badge">${icon("team")} Vriendenactie</span><h3 class="bks-title">Ontvang ${eur(ACT.vriend.perVriend * ACT.vriend.doel)}</h3><p class="muted small">Breng ${ACT.vriend.doel} vrienden aan: ${eur(ACT.vriend.perVriend)} voor elke vriend die klant wordt. Zo maakt u uw abonnement makkelijk gratis.</p><a class="btn btn-primary full" href="#vrienden" data-bk-close-go>Vrienden aanbrengen <span class="arrow">${icon("arrow")}</span></a></div>` : ""; renderBasket(); renderCatalog();
     } catch { toast("Versturen mislukt. Probeer opnieuw."); }
   });
   if (location.hash === "#mandje") setTimeout(() => openBasket(), 300);
+
+  /* ======================================================================
+     DIENSTEN-PAGINA — zoals de grote operatoren: per categorie een foto,
+     duidelijke prijzen, voordelen en een knop "Toevoegen" (naar het mandje)
+     ====================================================================== */
+  const dTabs = $("#dienstTabs"), dPanels = $("#dienstPanels");
+  if (dTabs && dPanels && DS.categorieen.length) {
+    const inMandje = (d) => {
+      const a = d.actie || {};
+      if (a.type === "dienst") return !!inBasket("dienst", d.id);
+      if (a.type === "product") return cart.some((c) => c.type === "toestel" && c.id === a.id);
+      if (a.type === "pack") return (!a.int || cart.some((c) => c.type === "int" && c.id === a.int)) && (a.extras || []).every((e) => inBasket("extra", e)) &&
+        (!(a.L || a.M) || cart.some((c) => c.type === "gsm"));
+      return false;
+    };
+    const isVanaf = (d) => d.actie?.type === "pack" && d.cat.diensten.find((x) => x.id === d.id).prijs == null;
+    const kaart = (d) => {
+      const aan = inMandje(d);
+      // opbouw zoals de abonnementskaarten van orange.be: donkere kop, voordelen, grote prijs, knoppen
+      return `<article class="card d-card${d.populair ? " pop" : ""}" id="d-${esc(d.id)}">
+        <div class="d-top">
+          <div class="d-chips"><span>${esc(d.cat.titel)}</span>${d.populair ? `<span class="d-promo">Meest gekozen</span>` : ""}</div>
+          <div class="d-big">${esc(d.badge || d.naam)}</div>
+          <div class="d-sub">${esc(d.naam)}</div>
+        </div>
+        <div class="d-body">
+          <ul class="d-list">${(d.voordelen || []).map((v) => `<li>${icon("check")}${esc(v)}</li>`).join("")}</ul>
+          <p class="d-txt">${esc(d.tekst)}</p>
+          <div class="d-price">
+            ${dienstPrijsHTML(d)}
+            ${d.ipv && d.ipv > d.prijs ? `<s>i.p.v. ${d.eenheid === "kwh" ? cent(d.ipv) : eur(d.ipv, 2)}${d.eenheid === "mnd" ? "/mnd" : ""}</s>` : ""}
+            ${d.noot ? `<em>${esc(d.noot)}</em>` : ""}
+          </div>
+          <button type="button" class="btn ${aan ? "btn-ok" : "btn-primary"} d-add" data-dadd="${esc(d.id)}">${aan ? icon("check") + "In uw winkelmandje" : "In winkelmandje"}</button>
+          ${d.cat.id === "mobiel" ? `<a class="d-sec-btn" href="shop.html#shop/smartphone">Voeg een smartphone toe</a>` : ""}
+          ${d.product ? `<button type="button" class="d-sec-btn" data-open="${esc(d.product.id)}">Bekijk foto's en specificaties</button>` : ""}
+          <button type="button" class="d-det">Meer details</button>
+        </div>
+      </article>`;
+    };
+    const tekenDiensten = () => {
+      const open = dTabs.querySelector('[aria-selected="true"]')?.dataset.tab || DS.categorieen[0].id;
+      dTabs.innerHTML = DS.categorieen.map((c) => `<button type="button" role="tab" data-tab="${c.id}" aria-selected="${c.id === open}">${icon(c.icoon)}${esc(c.titel)}</button>`).join("");
+      dPanels.innerHTML = DS.categorieen.map((c) => `<div class="dienst-panel" role="tabpanel" data-panel="${c.id}"${c.id === open ? "" : " hidden"}>
+        <div class="d-intro">
+          <img src="${esc(c.foto)}" alt="" loading="lazy" width="1200" height="750">
+          <div class="d-intro-t"><h2 class="h3">${esc(c.kop)}</h2><p>${esc(c.tekst)}</p>
+            <ul class="d-voor">${c.voordelen.map((v) => `<li>${icon("check")}${esc(v)}</li>`).join("")}</ul></div>
+        </div>
+        <div class="d-grid">${c.diensten.map((x) => dienstVan(x.id)).filter(Boolean).map(kaart).join("")}</div>
+      </div>`).join("");
+      const fine = document.getElementById("dienstFine"); if (fine) fine.textContent = DS.voorwaarden;
+    };
+    const tekenWaarom = () => {
+      const w = document.getElementById("dienstWaarom");
+      if (w) w.innerHTML = DS.waarom.map(([ic, t, x]) => `<div class="d-why"><span class="ico">${icon(ic)}</span><b>${esc(t)}</b><span>${esc(x)}</span></div>`).join("");
+    };
+    const kiesTab = (id) => {
+      dTabs.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === id)));
+      dPanels.querySelectorAll(".dienst-panel").forEach((p) => { p.hidden = p.dataset.panel !== id; });
+    };
+    tekenDiensten(); tekenWaarom();
+    const hashTab = () => {
+      const m = /^#(?:d-)?([a-z0-9-]+)$/.exec(location.hash); if (!m) return;
+      const cat = DS.categorieen.find((c) => c.id === m[1] || c.diensten.some((x) => x.id === m[1])); if (!cat) return;
+      kiesTab(cat.id);
+      setTimeout(() => (document.getElementById("d-" + m[1]) || dTabs).scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    };
+    hashTab(); addEventListener("hashchange", hashTab);
+
+    dTabs.addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) kiesTab(b.dataset.tab); });
+    dPanels.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-dadd]"); if (!b) return;
+      const d = dienstVan(b.dataset.dadd); if (!d) return;
+      const a = d.actie || {};
+      if (a.type === "dienst") {
+        const c = inBasket("dienst", d.id);
+        if (c) { cart.splice(cart.indexOf(c), 1); toast(`${d.naam} uit uw mandje gehaald.`); }
+        else { cart.push({ type: "dienst", id: d.id, qty: 1 }); toast(`${d.naam} toegevoegd aan uw mandje.`); }
+      } else if (a.type === "product") {
+        addToestel(d.product); toast(`${d.product.naam} toegevoegd aan uw mandje.`);
+      } else if (a.type === "pack") {
+        if (a.int) { const cur = cart.find((c) => c.type === "int"); if (cur) cur.id = a.int; else cart.push({ type: "int", id: a.int, qty: 1 }); }
+        [["L", PK.gsm[0].id], ["M", PK.gsm[1].id]].forEach(([k, id]) => {
+          const n = a[k] || 0; if (!n) return;
+          const c = inBasket("gsm", id); if (c) c.qty = Math.max(c.qty, n); else cart.push({ type: "gsm", id, qty: n });
+        });
+        (a.extras || []).forEach((x) => { if (!inBasket("extra", x)) cart.push({ type: "extra", id: x, qty: 1 }); });
+        toast(`${d.naam} toegevoegd aan uw mandje.`);
+      }
+      saveCart(); saveCartCount(); bump(); tekenDiensten();
+    });
+    // mandje gewijzigd (bv. iets verwijderd) → knoppen bijwerken
+    addEventListener("popstate", () => setTimeout(tekenDiensten, 50));
+    basket.addEventListener("click", () => setTimeout(tekenDiensten, 50));
+  }
 
 
   /* ======================================================================
@@ -1561,7 +1839,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     $("#addedBody").innerHTML = `
       <div class="added-item">
         <span class="added-thumb">${icon("wifi")}</span>
-        <div class="added-info"><b>Jouw Love-pack</b>${regels.map((r) => `<small>${esc(r)}</small>`).join("")}</div>
+        <div class="added-info"><b>Uw Love-pack</b>${regels.map((r) => `<small>${esc(r)}</small>`).join("")}</div>
         <span class="added-price">${eur(t.maand, 2)}<small>/mnd</small></span>
       </div>
       <p class="added-note">${icon("check")} Opstart altijd gratis${t.daarna != null ? ` · daarna ${eur(t.daarna, 2)}/mnd` : ""}</p>
@@ -1574,7 +1852,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     const g = (s) => e.target.closest(s); let b;
     if (g("[data-added-close]")) { closeAdded(); return; }
     if (g("[data-added-go]")) { closeAdded(); openBasket(added._mode === "pack" ? "telecom" : added._item && P.find((p) => p.id === added._item.id)?.cat); return; }
-    if (g("[data-added-shop]")) { closeAdded(); $("#shop").scrollIntoView({ behavior: "smooth" }); return; }
+    if (g("[data-added-shop]")) { closeAdded(); if (opPagina("shop")) $("#shop").scrollIntoView({ behavior: "smooth" }); else location.href = "shop.html"; return; }
     if ((b = g("[data-as-open]"))) { closeAdded(); openProduct(b.dataset.asOpen); return; }
     const c = added._item; if (!c) return;
     if ((b = g("[data-ak]"))) c.k = +b.dataset.ak;
@@ -1623,7 +1901,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
             <div class="aw-now"><small>Met welkomstkorting</small><b>${eur(na, 2)}</b><span>of ${eur(monthly(na, t), 2)}/mnd over ${t} maanden, 0% rente</span></div>
           </div>
           <div class="aw-cta">
-            <button type="button" class="btn btn-primary" data-claim>Claim je ${eur(WK.korting)} korting <span class="arrow">${icon("arrow")}</span></button>
+            <button type="button" class="btn btn-primary" data-claim>Claim uw ${eur(WK.korting)} korting <span class="arrow">${icon("arrow")}</span></button>
             <button type="button" class="btn btn-ghost" data-callback>Bel mij gratis terug</button>
           </div>
           <p class="fineprint">${esc(WK.voorwaarden)}</p>
@@ -1635,12 +1913,12 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       wel.hidden = false;
     }
     const kaarten = [
-      { ico: "shield", t: "Zelfde diensten, lagere prijs", d: "Voor alles wat je bij ons indient, zoeken we een goedkopere oplossing.", cta: "Bereken je besparing", href: "#besparen" },
-      { ico: "handshake", t: "Gratis overstapservice", d: "Wij zeggen je oude contract op en regelen de hele overstap. Jij hoeft niets te doen.", cta: "Plan een gratis gesprek", href: "#afspraak" },
-      { ico: "euro", t: "Afbetalen zonder rente", d: `Elk toestel in ${SHOP.termijnen.join(", ")} maanden, ${SHOP.jkp ? SHOP.jkp + "% JKP" : "0% JKP"}. Je betaalt nu niets.`, cta: "Naar de shop", href: "#shop" },
-      { ico: "phone", t: "Bel mij gratis terug", d: "Laat je nummer achter en kies wanneer het jou past. Een adviseur belt je, zonder verplichtingen.", cta: "Terugbelverzoek", cb: true },
+      { ico: "shield", t: "Zelfde diensten, lagere prijs", d: "Voor alles wat u bij ons indient, zoeken we een goedkopere oplossing.", cta: "Bereken uw besparing", href: "#besparen" },
+      { ico: "handshake", t: "Gratis overstapservice", d: "Wij zeggen uw oude contract op en regelen de hele overstap. U hoeft niets te doen.", cta: "Plan een gratis gesprek", href: "#afspraak" },
+      { ico: "euro", t: "Afbetalen zonder rente", d: `Elk toestel in ${SHOP.termijnen.join(", ")} maanden, ${SHOP.jkp ? SHOP.jkp + "% JKP" : "0% JKP"}. U betaalt nu niets.`, cta: "Naar de shop", href: "#shop" },
+      { ico: "phone", t: "Bel mij gratis terug", d: "Laat uw nummer achter en kies wanneer het u past. Een adviseur belt u, zonder verplichtingen.", cta: "Terugbelverzoek", cb: true },
     ];
-    if (ACT.vriend && ACT.vriend.actief) kaarten.unshift({ ico: "team", t: `Breng ${ACT.vriend.doel} vrienden aan: ontvang ${eur(ACT.vriend.perVriend * ACT.vriend.doel)}`, d: `${eur(ACT.vriend.perVriend)} voor elke vriend die klant wordt. Zo maak je je eigen abonnement makkelijk gratis.`, cta: "Zo werkt het", href: "#vrienden", hot: true });
+    if (ACT.vriend && ACT.vriend.actief) kaarten.unshift({ ico: "team", t: `Breng ${ACT.vriend.doel} vrienden aan: ontvang ${eur(ACT.vriend.perVriend * ACT.vriend.doel)}`, d: `${eur(ACT.vriend.perVriend)} voor elke vriend die klant wordt. Zo maakt u uw eigen abonnement makkelijk gratis.`, cta: "Zo werkt het", href: "#vrienden", hot: true });
     if (true) { grid.remove(); return; } // bewust weg: te veel tekst
     grid.innerHTML = kaarten.map((k) => `<article class="act-card reveal${k.hot ? " hot" : ""}">
         <span class="act-ico">${icon(k.ico)}</span><h3>${esc(k.t)}</h3><p>${esc(k.d)}</p>
@@ -1657,19 +1935,19 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     closeLayers(); bump();
     window.AZ_openBasket?.(cart.some((c) => ["int", "gsm"].includes(c.type)) ? undefined : "telecom");
     BK.shopOpen = !cart.some((c) => ["int", "gsm"].includes(c.type)); renderBasket();
-    toast(cart.some((c) => ["int", "gsm"].includes(c.type)) ? `Welkomstkorting van ${eur(WK.korting)} toegepast` : `Kies nu je abonnement: dan gaat er ${eur(WK.korting)} af`);
+    toast(cart.some((c) => ["int", "gsm"].includes(c.type)) ? `Welkomstkorting van ${eur(WK.korting)} toegepast` : `Kies nu uw abonnement: dan gaat er ${eur(WK.korting)} af`);
   });
 
   // terugbelverzoek
   function openCallback(onderwerp) {
     amContent.innerHTML = `<div class="am-body">
       <span class="am-ico">${icon("phone")}</span>
-      <h2 class="h3" id="amTitle">${onderwerp === "Vriend aanbrengen" ? "Breng een vriend aan" : "Wij bellen je gratis terug"}</h2>
-      <p class="muted">${onderwerp === "Vriend aanbrengen" ? "Laat je gegevens en die van je vriend achter. Wij nemen contact op." : "Laat je nummer achter en kies wanneer het past. Vrijblijvend en zonder verplichtingen."}</p>
+      <h2 class="h3" id="amTitle">${onderwerp === "Vriend aanbrengen" ? "Breng een vriend aan" : "Wij bellen u gratis terug"}</h2>
+      <p class="muted">${onderwerp === "Vriend aanbrengen" ? "Laat uw gegevens en die van uw vriend achter. Wij nemen contact op." : "Laat uw nummer achter en kies wanneer het past. Vrijblijvend en zonder verplichtingen."}</p>
       <form id="cbForm" class="form-grid" novalidate>
         <div class="field"><label for="cb-n">Naam *</label><input class="input" id="cb-n" name="naam" required autocomplete="name"></div>
         <div class="field"><label for="cb-g">GSM-nummer *</label><input class="input" id="cb-g" name="gsm" type="tel" required autocomplete="tel" placeholder="04xx xx xx xx"></div>
-        ${onderwerp === "Vriend aanbrengen" ? `<div class="field full"><label for="cb-v">Naam en gsm van je vriend *</label><input class="input" id="cb-v" name="vriend" required></div>` : `<div class="field full"><label for="cb-o">Waarover wil je praten?</label><select class="select" id="cb-o" name="onderwerp"><option>Besparen op internet, tv en gsm</option><option>Energie</option>${WK ? `<option>${esc(WK.titel)}</option>` : ""}<option>Een toestel uit de shop</option><option>Iets anders</option></select></div>`}
+        ${onderwerp === "Vriend aanbrengen" ? `<div class="field full"><label for="cb-v">Naam en gsm van uw vriend *</label><input class="input" id="cb-v" name="vriend" required></div>` : `<div class="field full"><label for="cb-o">Waarover wilt u praten?</label><select class="select" id="cb-o" name="onderwerp"><option>Besparen op internet, tv en gsm</option><option>Energie</option>${WK ? `<option>${esc(WK.titel)}</option>` : ""}<option>Een toestel uit de shop</option><option>Iets anders</option></select></div>`}
         <div class="field full"><label for="cb-m">Wanneer mogen we bellen?</label><select class="select" id="cb-m" name="belmoment"><option>Zo snel mogelijk</option><option>Voormiddag (9u – 12u)</option><option>Namiddag (12u – 17u)</option><option>Avond (17u – 20u)</option></select></div>
         <button class="btn btn-primary full" type="submit" style="justify-content:space-between">Bel mij terug <span class="arrow">${icon("arrow")}</span></button>
         ${telNr ? `<p class="fineprint full" style="margin:0">Liever zelf bellen? <a href="tel:${esc(telNr.nummer.replace(/\s/g, ""))}">${esc(telNr.nummer)}</a></p>` : ""}
@@ -1688,7 +1966,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     const data = Object.fromEntries(new FormData(e.target));
     try {
       const r = await submitForm(data.vriend ? "Vriend aanbrengen" : "Terugbelverzoek", data);
-      amContent.innerHTML = `<div class="am-body">${successHTML("Gelukt!", `Bedankt${data.naam ? ", " + esc(data.naam.split(" ")[0]) : ""}. We bellen je ${esc((data.belmoment || "zo snel mogelijk").toLowerCase())}.`, r.demo)}
+      amContent.innerHTML = `<div class="am-body">${successHTML("Gelukt!", `Bedankt${data.naam ? ", " + esc(data.naam.split(" ")[0]) : ""}. We bellen u ${esc((data.belmoment || "zo snel mogelijk").toLowerCase())}.`, r.demo)}
         ${ACT.vriend && ACT.vriend.actief ? `<a class="vr-strip" href="#vrienden" data-close-go>${icon("team")}<span><b>Tip:</b> breng ${ACT.vriend.doel} vrienden aan en ontvang ${eur(ACT.vriend.perVriend * ACT.vriend.doel)}</span>${icon("arrow")}</a>` : ""}</div>`;
       store.set("lead", 1);
     } catch { toast("Versturen mislukt. Probeer opnieuw."); }
@@ -1709,7 +1987,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
           <span class="aw-badge">${icon("gift")} Welkomstactie</span>
           <h2 class="h3" id="amTitle">${esc(WK.titel)}</h2>
           ${timerHTML(WK.einde)}
-          <p class="muted">${esc(WK.tekst)} Een adviseur zoekt gratis de voordeligste combinatie voor jou.</p>
+          <p class="muted">${esc(WK.tekst)} Een adviseur zoekt gratis de voordeligste combinatie voor u.</p>
           <div class="amp-cta">
             <a href="#afspraak" class="btn btn-primary" data-close-go>Plan een gratis gesprek <span class="arrow">${icon("arrow")}</span></a>
             <button type="button" class="btn btn-ghost" data-callback>Bel mij terug</button>
@@ -1741,6 +2019,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     if (!V || !V.actief) return;
     const per = V.perVriend, doel = V.doel, max = per * doel;
     const sec = $("#vrienden"), box = $("#vrInner");
+    if (!opPagina("vrienden")) return; // het blok staat enkel op de startpagina
     const gsmM = PK && PK.gsm.find((g) => /medium/i.test(g.naam)), gsmL = PK && PK.gsm.find((g) => /large/i.test(g.naam));
     const net = PK && PK.internet[0];
     const maanden = (bedrag, prijs) => Math.floor(bedrag / prijs);
@@ -1749,7 +2028,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     // De code heeft een betekenis: NAAM + 4 (vrienden) + GRATIS (je abonnement) — lees je ook als "Sara for gratis".
     const code = (naam) => `${voornaam(naam) || "JIJ"}${doel}GRATIS`;
     const codeHTML = (naam) => `<span class="vc-n">${esc(voornaam(naam) || "JOUWNAAM")}</span><span class="vc-4">${doel}</span><span class="vc-g">GRATIS</span>`;
-    const deelTekst = (naam) => `Ik bespaar via AZ Journey op mijn internet, gsm en energie (zelfde diensten, lagere prijs, zij regelen alles). Plan ook een gratis gesprek: ${site}#afspraak${naam ? ` en zeg dat je komt van ${String(naam).split(" ")[0]} (code ${code(naam)})` : ""}.`;
+    const deelTekst = (naam) => `Ik bespaar via AZ Consulting op mijn internet, gsm en energie (zelfde diensten, lagere prijs, zij regelen alles). Plan ook een gratis gesprek: ${site}#afspraak${naam ? ` en zeg dat u komt van ${String(naam).split(" ")[0]} (code ${code(naam)})` : ""}.`;
 
     $("#navVr").textContent = `Verdien ${eur(max)}`; $("#navVr").hidden = false;
     const hv = $("#heroVr");
@@ -1757,21 +2036,21 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     hv.hidden = true; // rustiger: de vriendenactie staat al in het menu
 
     const equiv = (bedrag) => [
-      gsmM && `<li><b>${maanden(bedrag, gsmM.prijs)} maanden</b> je gsm-abonnement ${esc(gsmM.naam)}</li>`,
+      gsmM && `<li><b>${maanden(bedrag, gsmM.prijs)} maanden</b> uw gsm-abonnement ${esc(gsmM.naam)}</li>`,
       gsmL && `<li><b>${maanden(bedrag, gsmL.prijs)} maanden</b> ${esc(gsmL.naam)}</li>`,
-      net && `<li><b>${maanden(bedrag, net.prijs)} maanden</b> je internet ${esc(net.naam)}</li>`,
+      net && `<li><b>${maanden(bedrag, net.prijs)} maanden</b> uw internet ${esc(net.naam)}</li>`,
     ].filter(Boolean).join("");
 
     box.innerHTML = `
       <div class="vr-hero reveal">
         <div class="vr-copy">
           <span class="aw-badge">${icon("team")} Vriendenactie</span>
-          <h2 class="display h2 vr-title"><span class="serif">Breng ${doel} vrienden aan.</span><span class="accent">Ontvang ${eur(max)}.</span></h2>
-          <p class="lead">Wordt je vriend klant, dan krijg jij <b>${eur(per)}</b>.</p>
+          <h2 class="display h2 vr-title"><span class="serif">Breng ${doel} vrienden aan.</span> <span class="accent">Ontvang ${eur(max)}.</span></h2>
+          <p class="lead">Wordt uw vriend klant, dan krijgt u <b>${eur(per)}</b>.</p>
           <div class="vr-meter" aria-label="${doel} vrienden is ${eur(max)}">
             ${Array.from({ length: doel }, (_, i) => `<div class="vr-slot"><span class="vr-av">${icon("user")}</span><b>+${eur(per)}</b><small>vriend ${i + 1}</small></div>`).join(`<span class="vr-plus">+</span>`)}
             <span class="vr-eq">=</span>
-            <div class="vr-total"><small>jij ontvangt</small><b>${eur(max)}</b></div>
+            <div class="vr-total"><small>u ontvangt</small><b>${eur(max)}</b></div>
           </div>
           <div class="vr-cta">
             <a href="#vrForm" class="btn btn-primary">Vrienden aanbrengen <span class="arrow">${icon("arrow")}</span></a>
@@ -1782,21 +2061,21 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
 
       <div class="vr-form-wrap reveal" id="vrForm">
         <form id="vrFormEl" class="vr-form" novalidate>
-          <div class="vr-form-head"><h3>Breng je vrienden aan</h3><span class="vr-live"><small>Jouw beloning</small><b id="vrLive">${eur(0)}</b></span></div>
-          <fieldset class="vr-fs"><legend>Jouw gegevens</legend>
+          <div class="vr-form-head"><h3>Breng uw vrienden aan</h3><span class="vr-live"><small>Uw beloning</small><b id="vrLive">${eur(0)}</b></span></div>
+          <fieldset class="vr-fs"><legend>Uw gegevens</legend>
             <div class="form-grid">
-              <div class="field"><label for="vr-n">Jouw naam *</label><input class="input" id="vr-n" name="naam" required autocomplete="name"></div>
-              <div class="field"><label for="vr-g">Jouw gsm *</label><input class="input" id="vr-g" name="gsm" type="tel" required autocomplete="tel" placeholder="04xx xx xx xx"></div>
-              <div class="field full"><label for="vr-e">Jouw e-mail *</label><input class="input" id="vr-e" name="email" type="email" required autocomplete="email"></div>
+              <div class="field"><label for="vr-n">Uw naam *</label><input class="input" id="vr-n" name="naam" required autocomplete="name"></div>
+              <div class="field"><label for="vr-g">Uw gsm *</label><input class="input" id="vr-g" name="gsm" type="tel" required autocomplete="tel" placeholder="04xx xx xx xx"></div>
+              <div class="field full"><label for="vr-e">Uw e-mail *</label><input class="input" id="vr-e" name="email" type="email" required autocomplete="email"></div>
             </div>
           </fieldset>
-          <fieldset class="vr-fs"><legend>Je vrienden <small>(minstens 1, max. ${doel} per keer)</small></legend>
+          <fieldset class="vr-fs"><legend>Uw vrienden <small>(minstens 1, max. ${doel} per keer)</small></legend>
             ${Array.from({ length: doel }, (_, i) => `<div class="vr-friend"><span class="vr-num">${i + 1}</span>
               <input class="input" name="vriend${i + 1}_naam" placeholder="Naam vriend ${i + 1}" aria-label="Naam vriend ${i + 1}" ${i === 0 ? "required" : ""}>
               <input class="input" name="vriend${i + 1}_gsm" type="tel" placeholder="Gsm vriend ${i + 1}" aria-label="Gsm vriend ${i + 1}" ${i === 0 ? "required" : ""}>
               <span class="vr-ok">+${eur(per)}</span></div>`).join("")}
           </fieldset>
-          <label class="checkbox"><input type="checkbox" name="akkoord" required> Mijn vrienden weten ervan en zijn akkoord dat AZ Journey hen contacteert.</label>
+          <label class="checkbox"><input type="checkbox" name="akkoord" required> Mijn vrienden weten ervan en zijn akkoord dat AZ Consulting hen contacteert.</label>
           <button class="btn btn-primary" type="submit" style="justify-content:space-between">Verstuur en verdien tot ${eur(max)} <span class="arrow">${icon("arrow")}</span></button>
         </form>
       </div>
@@ -1827,7 +2106,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     let ticketVoor = "";
     formEl.naam.addEventListener("change", () => {
       const v = voornaam(formEl.naam.value); if (!v || v === ticketVoor) return;
-      ticketVoor = v; toast(`Jouw gouden ticket: ${code(formEl.naam.value)}. Je vriend noemt deze code bij ons.`);
+      ticketVoor = v; toast(`Uw gouden ticket: ${code(formEl.naam.value)}. Uw vriend noemt deze code bij ons.`);
     });
     formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1838,8 +2117,8 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       try {
         const r = await submitForm("Vrienden aanbrengen", data);
         store.set("lead", 1);
-        formEl.outerHTML = `<div class="vr-form">${successHTML(`Top, ${esc(String(data.naam).split(" ")[0])}!`, `We contacteren je ${n} ${n === 1 ? "vriend" : "vrienden"}. Wordt ${n === 1 ? "hij of zij" : "elk van hen"} klant, dan ontvang je ${eur(per)} per vriend — tot ${eur(n * per)}.${n < doel ? ` Nog ${doel - n} ${doel - n === 1 ? "vriend" : "vrienden"} en je zit aan ${eur(max)}!` : ""} Jouw gouden ticket: <b>${esc(data.code)}</b>`, r.demo)}</div>`;
-        toast(`Jouw gouden ticket: ${data.code}`);
+        formEl.outerHTML = `<div class="vr-form">${successHTML(`Top, ${esc(String(data.naam).split(" ")[0])}!`, `We contacteren uw ${n} ${n === 1 ? "vriend" : "vrienden"}. Wordt ${n === 1 ? "hij of zij" : "elk van hen"} klant, dan ontvangt u ${eur(per)} per vriend — tot ${eur(n * per)}.${n < doel ? ` Nog ${doel - n} ${doel - n === 1 ? "vriend" : "vrienden"} en u zit aan ${eur(max)}!` : ""} Uw gouden ticket: <b>${esc(data.code)}</b>`, r.demo)}</div>`;
+        toast(`Uw gouden ticket: ${data.code}`);
       } catch { toast("Versturen mislukt. Probeer opnieuw."); }
     });
   })();
@@ -1916,13 +2195,13 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       : `<span class="vrr-big ${b.id}">${b.id === "korting" ? icon("phone") : icon("euro")}<b>${esc((b.titel.match(/€\s?\d+/) || [""])[0].replace(" ", ""))}</b></span>`;
     const draw = () => {
       const kies = V.beloningen.find((x) => x.id === st.b);
-      box.innerHTML = `<div class="vrr-head"><span class="aw-badge">${icon("gift")} Jouw beloning bij ${V.doel} vrienden</span>
-          <h3>Kies zelf wat je krijgt</h3>
-          <p class="muted">Geen loterij en geen kleine lettertjes: breng je ${V.doel} vrienden aan die klant worden, dan kies jij je beloning.</p></div>
+      box.innerHTML = `<div class="vrr-head"><span class="aw-badge">${icon("gift")} Uw beloning bij ${V.doel} vrienden</span>
+          <h3>Kies zelf wat u krijgt</h3>
+          <p class="muted">Geen loterij en geen kleine lettertjes: brengt u ${V.doel} vrienden aan die klant worden, dan kiest u uw beloning.</p></div>
         <div class="vrr-grid">${V.beloningen.map((b) => `<button type="button" class="vrr${st.b === b.id ? " on" : ""}" data-rew="${b.id}" aria-pressed="${st.b === b.id}">
             <span class="vrr-vis">${vis(b)}</span><b class="vrr-t">${esc(b.titel)}</b><small>${esc(b.tekst)}</small><i class="vrr-check">${icon("check")}</i></button>`).join("")}</div>
         ${st.b === "airpods" && ap ? `<div class="vrr-kleur"><span>Kleur: <b>${esc(ap.kleuren[st.k][0])}</b></span><div class="opt-row">${ap.kleuren.map(([n, h], i) => `<button type="button" class="opt color" data-apk="${i}" aria-pressed="${i === st.k}" title="${esc(n)}" aria-label="${esc(n)}" style="background:${h}"></button>`).join("")}</div></div>` : ""}
-        <p class="vrr-keuze">${icon("check")} Jouw keuze: <b>${esc(kies.titel)}${kies.id === "airpods" ? " in " + esc(ap.kleuren[st.k][0]) : ""}</b>. Je kunt dit later nog wijzigen.</p>`;
+        <p class="vrr-keuze">${icon("check")} Uw keuze: <b>${esc(kies.titel)}${kies.id === "airpods" ? " in " + esc(ap.kleuren[st.k][0]) : ""}</b>. U kunt dit later nog wijzigen.</p>`;
       const f = document.querySelector("#vrFormEl");
       if (f) {
         let h = f.querySelector('[name="beloning"]');
@@ -1947,18 +2226,18 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     const actie = WK && actieProduct;
     amContent.innerHTML = `<div class="am-body">
       <span class="am-ico">${icon("phone")}</span>
-      <h2 class="h3" id="amTitle">${pre.actie ? `Claim je ${eur(WK.korting)} korting` : "Vraag je toestel aan"}</h2>
-      <p class="muted">${pre.actie ? `Vul je gegevens in. Een adviseur bevestigt de ${esc(actieProduct.naam)}, kleur en opslag, en trekt de ${eur(WK.korting)} er meteen af.` : "Elk toestel kan je bij ons aanvragen, aan dezelfde scherpe prijs en ook in afbetaling zonder rente. Je betaalt nu niets."}</p>
+      <h2 class="h3" id="amTitle">${pre.actie ? `Claim uw ${eur(WK.korting)} korting` : "Vraag uw toestel aan"}</h2>
+      <p class="muted">${pre.actie ? `Vul uw gegevens in. Een adviseur bevestigt de ${esc(actieProduct.naam)}, kleur en opslag, en trekt de ${eur(WK.korting)} er meteen af.` : "Elk toestel kunt u bij ons aanvragen, aan dezelfde scherpe prijs en ook in afbetaling zonder rente. U betaalt nu niets."}</p>
       <form id="aqForm" class="form-grid" novalidate>
         <div class="field full"><label for="aq-t">Welk toestel? *</label><input class="input" id="aq-t" name="toestel" required list="aqLijst" value="${esc(pre.toestel || "")}" placeholder="bv. Apple iPhone 18 Pro Max"><datalist id="aqLijst">${namen.map((n) => `<option value="${esc(n)}">`).join("")}</datalist></div>
         <div class="field"><label for="aq-o">Opslag en kleur</label><input class="input" id="aq-o" name="opslag_kleur" placeholder="bv. 256 GB, zwart"></div>
         <div class="field"><label for="aq-b">Betalen</label><select class="select" id="aq-b" name="betaling">${SHOP.termijnen.map((t) => `<option${t === 24 ? " selected" : ""}>In ${t} maanden, 0% rente</option>`).join("")}<option>In één keer</option></select></div>
-        <div class="field full"><label for="aq-a">Abonnement erbij?</label><select class="select" id="aq-a" name="abonnement">${actie ? `<option>Ja, met internet of gsm (welkomstkorting ${eur(WK.korting)})</option>` : `<option>Ja, met internet of gsm</option>`}<option>Nee, alleen het toestel</option><option>Ik ben al klant bij AZ Journey</option></select></div>
+        <div class="field full"><label for="aq-a">Abonnement erbij?</label><select class="select" id="aq-a" name="abonnement">${actie ? `<option>Ja, met internet of gsm (welkomstkorting ${eur(WK.korting)})</option>` : `<option>Ja, met internet of gsm</option>`}<option>Nee, alleen het toestel</option><option>Ik ben al klant bij AZ Consulting</option></select></div>
         <div class="field"><label for="aq-n">Naam *</label><input class="input" id="aq-n" name="naam" required autocomplete="name"></div>
         <div class="field"><label for="aq-g">GSM-nummer *</label><input class="input" id="aq-g" name="gsm" type="tel" required autocomplete="tel" placeholder="04xx xx xx xx"></div>
         ${pre.actie ? `<input type="hidden" name="actie" value="${esc(WK.titel)}">` : ""}
         <button class="btn btn-primary full" type="submit" style="justify-content:space-between">${pre.actie ? "Claim mijn korting" : "Toestel aanvragen"} <span class="arrow">${icon("arrow")}</span></button>
-        <p class="fineprint full" style="margin:0">Vrijblijvend: een adviseur belt je binnen 1 werkdag met prijs en levertermijn.</p>
+        <p class="fineprint full" style="margin:0">Vrijblijvend: een adviseur belt u binnen 1 werkdag met prijs en levertermijn.</p>
       </form></div>`;
     openLayer(actModal);
     setTimeout(() => $(pre.toestel ? "#aq-o" : "#aq-t")?.focus(), 80);
@@ -1974,12 +2253,12 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     const data = Object.fromEntries(new FormData(e.target));
     try {
       const r = await submitForm(data.actie ? "Welkomstactie claimen" : "Toestel aanvragen", data);
-      amContent.innerHTML = `<div class="am-body">${successHTML("Aanvraag ontvangen!", `Bedankt${data.naam ? ", " + esc(data.naam.split(" ")[0]) : ""}. We bellen je binnen 1 werkdag over je ${esc(data.toestel)}.`, r.demo)}</div>`;
+      amContent.innerHTML = `<div class="am-body">${successHTML("Aanvraag ontvangen!", `Bedankt${data.naam ? ", " + esc(data.naam.split(" ")[0]) : ""}. We bellen u binnen 1 werkdag over uw ${esc(data.toestel)}.`, r.demo)}</div>`;
       store.set("lead", 1);
     } catch { toast("Versturen mislukt. Probeer opnieuw."); }
   });
 
-  // blok in de shop: "Elk toestel kan je aanvragen"
+  // blok in de shop: "Elk toestel kunt u aanvragen"
   (function aanvraagBlok() {
     const perks = $("#shop .shop-perks"); if (!perks) return;
     const pop = ["apple-iphone-18-pro-max", "apple-iphone-17", "apple-iphone-air", "apple-iphone-duo", "google-pixel-11", "apple-macbook-air-13-m5", "apple-ipad-air-11-m4"]
@@ -1989,7 +2268,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     el.innerHTML = `<div class="aq-ico">${icon("phone")}</div>
       <div class="aq-txt">
         <span class="aq-eyebrow">Op aanvraag</span>
-        <h3>Toestel niet gevonden? Wij bestellen het voor je.</h3>
+        <h3>Toestel niet gevonden? Wij bestellen het voor u.</h3>
         <p>Met dezelfde kortingen.</p>
       </div>
       <button type="button" class="btn btn-primary aq-btn" data-aanvraag="">Toestel aanvragen <span class="arrow">${icon("arrow")}</span></button>`;
@@ -2018,7 +2297,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     return `<p class="c2-fun">${icon(ico)}<span>Dat is ongeveer <b>${tekst(n)}</b> per jaar, gewoon door over te stappen. Niet slecht, toch?</span></p>`;
   }
 
-  const TOASTS = [(n) => `Goeie keuze! ${n} zit in je mandje.`, (n) => `${n} staat klaar in je mandje. Je betaalt nu nog niets.`, (n) => `Top! ${n} toegevoegd. Wij regelen de rest.`];
+  const TOASTS = [(n) => `Goeie keuze! ${n} zit in uw mandje.`, (n) => `${n} staat klaar in uw mandje. U betaalt nu nog niets.`, (n) => `Top! ${n} toegevoegd. Wij regelen de rest.`];
   let toastI = 0;
   function leukToast(naam) { return TOASTS[toastI++ % TOASTS.length](naam); }
 
@@ -2031,11 +2310,11 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     const V = ACT.vriend && ACT.vriend.actief ? ACT.vriend : null;
     const goedkoopsteGsm = Math.min(...(window.AZ_PACKS?.gsm || []).map((g) => g.prijs));
     const N = {
-      besparen: { ico: "bolt", t: "Wist je dat?", d: "We vergelijken ook je elektriciteit en gas. Vul gerust je voorschot in, vaak zit daar het grootste voordeel.", knop: "Naar de vergelijker", href: "#calc" },
-      pakketten: isFinite(goedkoopsteGsm) ? { ico: "team", t: "Het hele gezin erbij?", d: `Een extra gsm in je pack kost al vanaf ${eur(goedkoopsteGsm)} per maand. Hoe meer gsm's, hoe meer je bespaart.`, knop: "Gsm's toevoegen", href: "#pakketten" } : null,
-      shop: { ico: "calendar", t: "Rustig afbetalen", d: `Elk toestel in ${(SHOP.termijnen || []).join(", ").replace(/, (\d+)$/, " of $1")} maanden, zonder rente. Je betaalt vandaag niets.`, knop: "Bel mij terug", callback: true },
-      vrienden: V ? { ico: "team", t: `${V.doel} vrienden = ${eur(V.perVriend * V.doel)}`, d: giga ? `Dat is zo'n ${Math.floor(V.perVriend * V.doel / giga.prijs)} maanden gratis internet. Je vrienden besparen ook, iedereen blij.` : "Je vrienden besparen, jij verdient. Iedereen blij.", knop: "Zo werkt het", href: "#vrienden" } : null,
-      afspraak: { ico: "calendar", t: "Even sparren?", d: "Een gesprek is gratis en vrijblijvend. Je zit nergens aan vast, beloofd.", knop: "Bel mij terug", callback: true },
+      besparen: { ico: "bolt", t: "Wist u dat?", d: "We vergelijken ook uw elektriciteit en gas. Vul gerust uw voorschot in, vaak zit daar het grootste voordeel.", knop: "Naar de vergelijker", href: "#calc" },
+      pakketten: isFinite(goedkoopsteGsm) ? { ico: "team", t: "Het hele gezin erbij?", d: `Een extra gsm in uw pack kost al vanaf ${eur(goedkoopsteGsm)} per maand. Hoe meer gsm's, hoe meer u bespaart.`, knop: "Gsm's toevoegen", href: "#pakketten" } : null,
+      shop: { ico: "calendar", t: "Rustig afbetalen", d: `Elk toestel in ${(SHOP.termijnen || []).join(", ").replace(/, (\d+)$/, " of $1")} maanden, zonder rente. U betaalt vandaag niets.`, knop: "Bel mij terug", callback: true },
+      vrienden: V ? { ico: "team", t: `${V.doel} vrienden = ${eur(V.perVriend * V.doel)}`, d: giga ? `Dat is zo'n ${Math.floor(V.perVriend * V.doel / giga.prijs)} maanden gratis internet. Uw vrienden besparen ook, iedereen blij.` : "Uw vrienden besparen, u verdient. Iedereen blij.", knop: "Zo werkt het", href: "#vrienden" } : null,
+      afspraak: { ico: "calendar", t: "Even sparren?", d: "Een gesprek is gratis en vrijblijvend. U zit nergens aan vast, beloofd.", knop: "Bel mij terug", callback: true },
     };
     const el = document.createElement("aside");
     el.className = "nudge"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
@@ -2073,7 +2352,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
      RUSTIGE ACHTERGRONDMUZIEK — zelf gegenereerd met de Web Audio API
      (geen muziekbestand, geen auteursrechten). Browsers laten geluid pas
      toe na een eerste klik; daarna start de muziek zacht. Met de knop
-     linksonder zet je ze uit; die keuze wordt onthouden.
+     linksonder zet u ze uit; die keuze wordt onthouden.
      ====================================================================== */
   (function muziek() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -2134,7 +2413,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       // nog niets gekozen: vriendelijk toestemming vragen
       const vraag = document.createElement("div");
       vraag.className = "mz-vraag"; vraag.setAttribute("role", "dialog"); vraag.setAttribute("aria-label", "Muziek");
-      vraag.innerHTML = `<span class="mz-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p>Rustige muziek tijdens je bezoek?</p><button type="button" class="mz-ja">Ja, graag</button><button type="button" class="mz-nee">Nee</button>`;
+      vraag.innerHTML = `<span class="mz-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p>Rustige muziek tijdens uw bezoek?</p><button type="button" class="mz-ja">Ja, graag</button><button type="button" class="mz-nee">Nee</button>`;
       document.body.appendChild(vraag); knop.hidden = true;
       setTimeout(() => vraag.classList.add("show"), 3000);
       vraag.addEventListener("click", (e) => {
@@ -2149,7 +2428,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
 
   /* ======================================================================
      LIVESUPPORT — chatvenster. Veelgestelde vragen krijgen meteen een
-     antwoord; elke andere vraag gaat (met naam en gsm) naar je mailbox,
+     antwoord; elke andere vraag gaat (met naam en gsm) naar uw mailbox,
      met een WhatsApp-link om meteen te antwoorden. Eerlijk: we doen niet
      alsof er altijd iemand live typt.
      ====================================================================== */
@@ -2158,16 +2437,16 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     const giga = window.AZ_PACKS?.internet?.find((i) => i.topdeal) || null;
     const V = ACT.vriend && ACT.vriend.actief ? ACT.vriend : null;
     const FAQ = [
-      { k: ["bespar", "goedkoper", "hoeveel", "prijs"], v: "Hoeveel kan ik besparen?", a: "Dat hangt af van wat je nu betaalt. Vul je huidige prijzen in bij Besparen, dan zie je het meteen.", go: ["#besparen", "Naar de vergelijker"] },
-      { k: ["factuur", "rekening", "upload"], v: "Hoe stuur ik mijn factuur?", a: "Neem een foto of PDF van je factuur en stuur ze via de factuurcheck. We bellen je terug met je besparing.", go: ["#factuur", "Factuur sturen"] },
+      { k: ["bespar", "goedkoper", "hoeveel", "prijs"], v: "Hoeveel kan ik besparen?", a: "Dat hangt af van wat u nu betaalt. Vul uw huidige prijzen in bij Besparen, dan ziet u het meteen.", go: ["#besparen", "Naar de vergelijker"] },
+      { k: ["factuur", "rekening", "upload"], v: "Hoe stuur ik mijn factuur?", a: "Neem een foto of PDF van uw factuur en stuur ze via de factuurcheck. We bellen u terug met uw besparing.", go: ["#factuur", "Factuur sturen"] },
       giga && { k: ["pakket", "internet", "livebox", "giga", "aanrad"], v: "Welk pakket raden jullie aan?", a: `De ${giga.naam}: de snelste en op termijn de goedkoopste.`, go: ["#pakketten", "Bekijk de pakketten"] },
-      WK && { k: ["300", "korting", "iphone", "welkom"], v: `Hoe werkt de ${eur(WK.korting)} korting?`, a: `Word klant met een internet- of gsm-abonnement en je krijgt ${eur(WK.korting)} korting op de ${(actieProduct || {}).naam || "actietoestel"}.`, go: ["#acties", "Bekijk de actie"] },
-      V && { k: ["vriend", "200", "verdien", "ticket", "code"], v: `Hoe werkt Verdien ${eur(V.perVriend * V.doel)}?`, a: `Je krijgt ${eur(V.perVriend)} per vriend die klant wordt. Bij ${V.doel} vrienden kies je ${eur(V.perVriend * V.doel)} cash, €300 korting of AirPods Max.`, go: ["#vrienden", "Vrienden aanbrengen"] },
+      WK && { k: ["300", "korting", "iphone", "welkom"], v: `Hoe werkt de ${eur(WK.korting)} korting?`, a: `Word klant met een internet- of gsm-abonnement en u krijgt ${eur(WK.korting)} korting op de ${(actieProduct || {}).naam || "actietoestel"}.`, go: ["#acties", "Bekijk de actie"] },
+      V && { k: ["vriend", "200", "verdien", "ticket", "code"], v: `Hoe werkt Verdien ${eur(V.perVriend * V.doel)}?`, a: `U krijgt ${eur(V.perVriend)} per vriend die klant wordt. Bij ${V.doel} vrienden kiest u ${eur(V.perVriend * V.doel)} cash, €300 korting of AirPods Max.`, go: ["#vrienden", "Vrienden aanbrengen"] },
       { k: ["toestel", "gsm kopen", "smartphone", "telefoon", "aanvra"], v: "Kan ik een toestel aanvragen?", a: "Ja, elk toestel. Ook als het niet in de shop staat, met dezelfde kortingen.", aanvraag: true },
       { k: ["afbetal", "termijn", "rente", "maanden"], v: "Kan ik afbetalen?", a: `Ja, in ${(SHOP.termijnen || []).join(", ").replace(/, (\d+)$/, " of $1")} maanden, zonder rente.` },
-      { k: ["afspraak", "gesprek", "langs", "thuis", "online"], v: "Een afspraak maken", a: "Kies zelf een moment in onze agenda. Gratis, bij jou thuis of online.", go: ["#afspraak", "Naar de agenda"] },
+      { k: ["afspraak", "gesprek", "langs", "thuis", "online"], v: "Een afspraak maken", a: "Kies zelf een moment in onze agenda. Gratis, bij u thuis of online.", go: ["#afspraak", "Naar de agenda"] },
       { k: ["kost", "gratis", "betalen voor advies"], v: "Wat kost jullie advies?", a: "Niets. Ons advies is 100% gratis en vrijblijvend." },
-      { k: ["overstap", "opzeg", "contract"], v: "Wie regelt de overstap?", a: "Wij. We zeggen je oude contract op en regelen alles. Jij hoeft niets te doen." },
+      { k: ["overstap", "opzeg", "contract"], v: "Moet ik altijd overstappen?", a: "Nee. Wij bekijken eerst of een overstap nodig is, of dat wij u bij uw huidige provider een goedkoper tarief kunnen aanbieden. Stapt u over, dan zeggen wij uw oude contract op en regelen wij alles." },
     ].filter(Boolean);
 
     const KEY = "az_chat";
@@ -2177,10 +2456,10 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     knop.innerHTML = `${icon("chat")}<span>Livesupport</span>`;
     const paneel = document.createElement("section");
     paneel.className = "ls-paneel"; paneel.setAttribute("aria-label", "Livesupport"); paneel.hidden = true;
-    paneel.innerHTML = `<header class="ls-head"><img src="assets/founder-3.jpg" alt=""><div><b>Livesupport</b><small><i></i>Stel je vraag, we helpen je graag</small></div><button type="button" class="ls-x" aria-label="Sluiten">${icon("x")}</button></header>
+    paneel.innerHTML = `<header class="ls-head"><img src="assets/founder-3.jpg" alt=""><div><b>Livesupport</b><small><i></i>Stel uw vraag, we helpen u graag</small></div><button type="button" class="ls-x" aria-label="Sluiten">${icon("x")}</button></header>
       <div class="ls-log" id="lsLog" aria-live="polite"></div>
       <div class="ls-chips" id="lsChips"></div>
-      <form class="ls-in" id="lsIn"><input class="input" name="q" placeholder="Typ je vraag…" autocomplete="off" aria-label="Je vraag"><button type="submit" aria-label="Versturen">${icon("arrow")}</button></form>`;
+      <form class="ls-in" id="lsIn"><input class="input" name="q" placeholder="Typ uw vraag…" autocomplete="off" aria-label="Uw vraag"><button type="submit" aria-label="Versturen">${icon("arrow")}</button></form>`;
     document.body.append(knop, paneel);
     const L = $("#lsLog", paneel);
     const bewaar = () => sessionStorage.setItem(KEY, JSON.stringify(log.slice(-30)));
@@ -2189,8 +2468,8 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     function chips() { $("#lsChips", paneel).innerHTML = FAQ.slice(0, 5).map((f, i) => `<button type="button" data-faq="${i}">${esc(f.v)}</button>`).join(""); }
     const actie = (f) => f.go ? `<a href="${f.go[0]}" class="ls-go" data-ls-close>${esc(f.go[1])} ${icon("arrow")}</a>` : f.aanvraag ? `<button type="button" class="ls-go" data-aanvraag="" data-ls-close>Toestel aanvragen ${icon("arrow")}</button>` : "";
     function mens(vraag) {
-      zeg("bot", `Die vraag geef ik graag door aan een adviseur. Laat je naam en gsm achter, we antwoorden zo snel mogelijk.
-        <form class="ls-form"><input class="input" name="naam" placeholder="Je naam" required autocomplete="name"><input class="input" name="gsm" type="tel" placeholder="Je gsm-nummer" required autocomplete="tel"><input type="hidden" name="vraag" value="${esc(vraag)}"><button type="submit" class="btn btn-primary btn-sm">Stuur naar een adviseur</button></form>
+      zeg("bot", `Die vraag geef ik graag door aan een adviseur. Laat uw naam en gsm achter, we antwoorden zo snel mogelijk.
+        <form class="ls-form"><input class="input" name="naam" placeholder="Uw naam" required autocomplete="name"><input class="input" name="gsm" type="tel" placeholder="Uw gsm-nummer" required autocomplete="tel"><input type="hidden" name="vraag" value="${esc(vraag)}"><button type="submit" class="btn btn-primary btn-sm">Stuur naar een adviseur</button></form>
         ${wa ? `<a class="ls-wa" target="_blank" rel="noopener" href="https://wa.me/${wa.whatsapp}?text=${encodeURIComponent(vraag)}">${icon("wa")} Liever meteen via WhatsApp</a>` : ""}`, false);
     }
     function vraag(q) {
@@ -2202,12 +2481,12 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     }
     function open() {
       paneel.hidden = false; knop.classList.add("open");
-      // meteen een mail naar AZ Journey: "livechat geopend" (1 keer per bezoek, zonder persoonsgegevens)
+      // meteen een mail naar AZ Consulting: "livechat geopend" (1 keer per bezoek, zonder persoonsgegevens)
       if (!sessionStorage.getItem("az_chat_gemeld")) {
         sessionStorage.setItem("az_chat_gemeld", "1");
         submitForm("Livesupport geopend", { pagina: location.pathname + location.hash }).catch(() => sessionStorage.removeItem("az_chat_gemeld"));
       }
-      if (!log.length) zeg("bot", "Hallo! Waarmee kunnen we je helpen? Kies een vraag of typ je eigen vraag.");
+      if (!log.length) zeg("bot", "Hallo! Waarmee kunnen we u helpen? Kies een vraag of typ uw eigen vraag.");
       else if (!L.children.length) log.forEach((m) => L.insertAdjacentHTML("beforeend", bubbel(m)));
       chips(); L.scrollTop = L.scrollHeight;
       setTimeout(() => $("input[name=q]", paneel).focus(), 60);
@@ -2228,7 +2507,7 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       const btn = e.target.querySelector("button"); btn.disabled = true;
       try {
         await submitForm("Livesupport vraag", d);
-        e.target.closest(".ls-m").innerHTML = `Bedankt${d.naam ? ", " + esc(d.naam.split(" ")[0]) : ""}! Je vraag is doorgestuurd. Een adviseur neemt zo snel mogelijk contact op.`;
+        e.target.closest(".ls-m").innerHTML = `Bedankt${d.naam ? ", " + esc(d.naam.split(" ")[0]) : ""}! Uw vraag is doorgestuurd. Een adviseur neemt zo snel mogelijk contact op.`;
         store.set("lead", 1);
       } catch { btn.disabled = false; toast("Versturen mislukt. Probeer opnieuw of stuur ons een WhatsApp."); }
     });

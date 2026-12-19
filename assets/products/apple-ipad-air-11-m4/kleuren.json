@@ -1,0 +1,22 @@
+[
+ {
+  "map": "grijs",
+  "naam": "Spacegrijs",
+  "hex": "#5b5d62"
+ },
+ {
+  "map": "sterrenlicht",
+  "naam": "Sterrenlicht",
+  "hex": "#efe6d3"
+ },
+ {
+  "map": "blauw",
+  "naam": "Blauw",
+  "hex": "#a9c8e0"
+ },
+ {
+  "map": "paars",
+  "naam": "Paars",
+  "hex": "#c3b1e1"
+ }
+]

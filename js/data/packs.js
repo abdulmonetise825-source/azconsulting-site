@@ -42,15 +42,15 @@ window.AZ_PACKS = {
   ],
 
   extras: [
-    { id: "tv", naam: "Tv", prijs: 20, uitleg: "Alle zenders en programma's die je wenst — vaste prijs.", icoon: "laptop" },
+    { id: "tv", naam: "Tv", prijs: 20, uitleg: "Alle zenders en programma's die u wenst — vaste prijs.", icoon: "laptop" },
     { id: "wifi-versterker", naam: "Wifi-versterker", prijs: 3, uitleg: "Overal goede wifi in huis — bij elk Love-pack.", icoon: "wifi" },
-    { id: "streaming", naam: "Netflix of Disney+", prijs: -6.99, uitleg: "Korting op je streamingabonnement: levenslang bij Livebox Giga, 6 maanden bij Livebox Up.", icoon: "laptop", enkelBij: ["livebox-up", "livebox-giga"] },
+    { id: "streaming", naam: "Netflix of Disney+", prijs: -6.99, uitleg: "Korting op uw streamingabonnement: levenslang bij Livebox Giga, 6 maanden bij Livebox Up.", icoon: "laptop", enkelBij: ["livebox-up", "livebox-giga"] },
     { id: "comfort", naam: "My Comfort Service", prijs: 0, uitleg: "Voor zelfstandigen: 4G-noodmodem, 12 maanden gratis.", icoon: "shield" }
   ],
 
   familie: {
     titel: "Breng familie aan. Bespaar levenslang.",
-    korting: "20–25% korting op 1 simkaart, levenslang, per familielid dat je aanbrengt",
+    korting: "20–25% korting op 1 simkaart, levenslang, per familielid dat u aanbrengt",
     cadeau: "€200 cadeaubon na 4 referenties, overal te gebruiken"
   }
 };

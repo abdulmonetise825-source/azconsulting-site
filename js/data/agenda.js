@@ -32,13 +32,13 @@ window.AZ_AGENDA = {
     {
       id: "ter-plaatse",
       titel: "Ter plaatse",
-      tekst: "Wij komen bij jou thuis langs (Limburg & Antwerpen).",
+      tekst: "Wij komen bij u thuis langs, overal in België.",
       icoon: "home"
     },
     {
       id: "online",
       titel: "Online meeting",
-      tekst: "Via Google Meet. Je krijgt de link in je uitnodiging.",
+      tekst: "Via Google Meet. U krijgt de link in uw uitnodiging.",
       icoon: "video"
     }
   ]

@@ -1,0 +1,17 @@
+[
+ {
+  "map": "zwart",
+  "naam": "Horizon Black",
+  "hex": "#1f2023"
+ },
+ {
+  "map": "groen",
+  "naam": "Forest Green",
+  "hex": "#2f5a44"
+ },
+ {
+  "map": "blauw",
+  "naam": "Cobalt Blue",
+  "hex": "#253f8f"
+ }
+]

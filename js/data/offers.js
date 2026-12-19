@@ -16,10 +16,10 @@ window.AZ_OFFERS = {
       id: "internet",
       titel: "Internet & wifi",
       icoon: "wifi",
-      vraag: "Hoeveel betaal je nu per maand voor internet?",
+      vraag: "Hoeveel betaalt u nu per maand voor internet?",
       placeholder: "bv. 65",
       offers: [{
-        id: "internet", partner: "AZ Journey-partner", naam: "Zelfde snelheid, lagere prijs", korting: 25, eenheid: "per maand",
+        id: "internet", partner: "AZ Consulting-partner", naam: "Zelfde snelheid, lagere prijs", korting: 25, eenheid: "per maand",
         voordelen: ["Lagere prijs", "Zelfde of snellere snelheid", "Modem/wifi inbegrepen", "Wij regelen de overstap"]
       }]
     },
@@ -27,49 +27,49 @@ window.AZ_OFFERS = {
       id: "tv",
       titel: "Televisie",
       icoon: "laptop",
-      vraag: "Hoeveel betaal je nu per maand voor tv (en tv-opties)?",
+      vraag: "Hoeveel betaalt u nu per maand voor tv (en tv-opties)?",
       placeholder: "bv. 30",
       offers: [{
-        id: "tv", partner: "AZ Journey-partner", naam: "Alle programma's die je wenst", prijs: 20, eenheid: "per maand",
-        voordelen: ["Alle zenders en programma's die je wenst", "Vaste prijs: €20 per maand", "Tv-box of app", "Geen onderbreking bij overstap"]
+        id: "tv", partner: "AZ Consulting-partner", naam: "Alle programma's die u wenst", prijs: 20, eenheid: "per maand",
+        voordelen: ["Alle zenders en programma's die u wenst", "Vaste prijs: €20 per maand", "Tv-box of app", "Geen onderbreking bij overstap"]
       }]
     },
     {
       id: "mobiel",
       titel: "Gsm-abonnement",
       icoon: "phone",
-      vraag: "Hoeveel betaal je nu per maand voor al je gsm-abonnementen samen?",
+      vraag: "Hoeveel betaalt u nu per maand voor al uw gsm-abonnementen samen?",
       placeholder: "bv. 45",
       extraVeld: { id: "sims", label: "Aantal simkaarten", standaard: 1, min: 1, max: 8 },
       offers: [{
-        id: "mobiel", partner: "AZ Journey-partner", naam: "Zelfde data & belminuten", korting: 25, eenheid: "per maand",
-        voordelen: ["Lagere prijs", "Je nummer blijft behouden", "Sim of eSIM", "Roaming in de EU"]
+        id: "mobiel", partner: "AZ Consulting-partner", naam: "Zelfde data & belminuten", korting: 25, eenheid: "per maand",
+        voordelen: ["Lagere prijs", "Uw nummer blijft behouden", "Sim of eSIM", "Roaming in de EU"]
       }]
     },
     {
       id: "elektriciteit",
       titel: "Elektriciteit",
       icoon: "bolt",
-      vraag: "Wat betaal je nu per maand voor elektriciteit (voorschot)?",
+      vraag: "Wat betaalt u nu per maand voor elektriciteit (voorschot)?",
       placeholder: "bv. 120",
       extraVeld: { id: "kwh", label: "Verbruik per jaar (kWh)", standaard: 3500, min: 300, max: 30000 },
       offers: [{
-        id: "elektriciteit", partner: "Goedkoopste marktprijs", naam: "Stroom aan €0,39 per kWh, alles inbegrepen", perKwh: 0.39, eenheid: "per maand",
-        voordelen: ["€0,39 per kWh, alles inbegrepen", "Netkosten, heffingen en btw al meegerekend", "Groene stroom mogelijk", "Wij regelen de overstap"],
-        voorwaarden: "Goedkoopste all-in prijs op de Vlaamse markt (december 2026), voor een gemiddeld gezin. De echte prijs hangt af van je verbruik en netgebied."
+        id: "elektriciteit", partner: "Mega", naam: "Mega Online Flex: ± €0,425 per kWh, alles inbegrepen", perKwh: 0.4253, eenheid: "per maand",
+        voordelen: ["Officieel tarief Mega: 18,89 c€/kWh energieprijs", "Netkosten, heffingen en btw al meegerekend", "100% groene stroom", "Wij regelen de overstap"],
+        voorwaarden: "Officiële tarieven van Mega (december 2026). All-in schatting volgens de V-test van de VREG. De echte prijs hangt af van uw verbruik, meter en netgebied."
       }]
     },
     {
       id: "gas",
       titel: "Gas",
       icoon: "flame",
-      vraag: "Wat betaal je nu per maand voor gas (voorschot)?",
+      vraag: "Wat betaalt u nu per maand voor gas (voorschot)?",
       placeholder: "bv. 150",
       extraVeld: { id: "kwh", label: "Verbruik per jaar (kWh)", standaard: 17000, min: 1000, max: 60000 },
       offers: [{
-        id: "gas", partner: "Goedkoopste marktprijs", naam: "Aardgas aan €0,114 per kWh, alles inbegrepen", perKwh: 0.114, eenheid: "per maand",
-        voordelen: ["€0,114 per kWh, alles inbegrepen", "Netkosten, heffingen en btw al meegerekend", "Wij regelen de overstap"],
-        voorwaarden: "Goedkoopste all-in prijs op de Vlaamse markt (december 2026), voor een gemiddeld gezin. De echte prijs hangt af van je verbruik en netgebied."
+        id: "gas", partner: "Mega", naam: "Mega Online Flex gas: ± €0,130 per kWh, alles inbegrepen", perKwh: 0.1301, eenheid: "per maand",
+        voordelen: ["Officieel tarief Mega: 8,96 c€/kWh energieprijs", "Netkosten, heffingen en btw al meegerekend", "Wij regelen de overstap"],
+        voorwaarden: "Officiële tarieven van Mega (december 2026). All-in schatting volgens de V-test van de VREG. De echte prijs hangt af van uw verbruik, meter en netgebied."
       }]
     }
   ]

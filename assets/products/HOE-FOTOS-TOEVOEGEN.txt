@@ -1,0 +1,15 @@
+FOTO'S TOEVOEGEN (2 per kleur)
+
+Maak per toestel een map met het product-id (zie FOTO-LIJST.csv),
+daarin een map per kleur, en daarin 2 foto's (1 = voorkant/achterkant samen, 2 = voorkant):
+
+  assets/products/apple-iphone-17-pro/
+      diepblauw/1.jpg
+      diepblauw/2.jpg
+      zilver/1.jpg
+      zilver/2.jpg
+      oranje/1.jpg
+      oranje/2.jpg
+
+Daarna:  python tools/build_products.py
+De kleuren verschijnen dan automatisch als bolletjes in de shop.

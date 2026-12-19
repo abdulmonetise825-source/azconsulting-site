@@ -1,0 +1,17 @@
+[
+ {
+  "map": "creme",
+  "naam": "Crème",
+  "hex": "#efe6d3"
+ },
+ {
+  "map": "grafiet",
+  "naam": "Grafiet",
+  "hex": "#3a3a3c"
+ },
+ {
+  "map": "roze",
+  "naam": "Roze",
+  "hex": "#f2c6cf"
+ }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "map": "naturel-titanium",
+  "naam": "Naturel titanium",
+  "hex": "#bab4a9"
+ },
+ {
+  "map": "blauw-titanium",
+  "naam": "Blauw titanium",
+  "hex": "#3f4a5c"
+ },
+ {
+  "map": "wit-titanium",
+  "naam": "Wit titanium",
+  "hex": "#f0efea"
+ },
+ {
+  "map": "zwart-titanium",
+  "naam": "Zwart titanium",
+  "hex": "#3b3b3d"
+ }
+]
