@@ -2349,53 +2349,37 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
 
 
   /* ======================================================================
-     RUSTIGE ACHTERGRONDMUZIEK — zelf gegenereerd met de Web Audio API
-     (geen muziekbestand, geen auteursrechten). Browsers laten geluid pas
-     toe na een eerste klik; daarna start de muziek zacht. Met de knop
-     linksonder zet u ze uit; die keuze wordt onthouden.
+     RUSTIGE ACHTERGRONDMUZIEK — echte pianoopname: Erik Satie,
+     Gymnopédie nr. 1, gespeeld door Robin Alciatore (publiek domein,
+     Wikimedia Commons). Browsers laten geluid pas toe na een klik.
+     Met de knop linksonder zet u ze aan of uit; die keuze wordt onthouden.
      ====================================================================== */
   (function muziek() {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    const KEY = "az_muziek";
-    let ctx, master, timer, volgende = 0, akkoord = 0, aan = false;
-    const ACC = [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 52, 57], [43, 50, 55, 59]]; // Cmaj7 – Am7 – Fmaj7 – G
-    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    function bouw() {
-      ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 0;
-      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1600; lp.Q.value = .3;
-      const rev = ctx.createConvolver(), len = ctx.sampleRate * 3, ir = ctx.createBuffer(2, len, ctx.sampleRate);
-      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-      rev.buffer = ir;
-      const nat = ctx.createGain(); nat.gain.value = .55;
-      lp.connect(master); lp.connect(rev); rev.connect(nat); nat.connect(master); master.connect(ctx.destination);
-      master._in = lp;
+    const KEY = "az_muziek", VOL = .35;
+    let audio = null, aan = false, fade = null;
+    function speler() {
+      if (audio) return audio;
+      audio = new Audio("assets/audio/piano-satie.m4a?v=1");
+      audio.loop = true; audio.preload = "none"; audio.volume = 0;
+      return audio;
     }
-    function toon(m, t, duur, vol, type = "sine", aanzet = 2.5) {
-      const g = ctx.createGain(); g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(vol, t + aanzet); g.gain.setValueAtTime(vol, t + duur - 3); g.gain.linearRampToValueAtTime(0, t + duur);
-      g.connect(master._in);
-      [0, 4].forEach((cent) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = hz(m); o.detune.value = cent; o.connect(g); o.start(t); o.stop(t + duur + .1); });
-    }
-    function plan() {
-      while (volgende < ctx.currentTime + 1) {
-        const a = ACC[akkoord++ % ACC.length], t = volgende;
-        a.forEach((m) => toon(m, t, 10, .045, "triangle"));
-        toon(a[0] - 12, t, 10, .05);
-        for (let i = 0; i < 3; i++) if (Math.random() < .75) toon(a[(Math.random() * 4) | 0] + 12, t + 1 + i * 2.5 + Math.random(), 4, .03, "sine", .05);
-        volgende += 8;
-      }
+    function naar(doel, ms, klaar) {
+      clearInterval(fade);
+      const a = speler(), van = a.volume, stappen = Math.max(1, Math.round(ms / 50)); let i = 0;
+      fade = setInterval(() => {
+        i++; a.volume = Math.min(1, Math.max(0, van + (doel - van) * (i / stappen)));
+        if (i >= stappen) { clearInterval(fade); if (klaar) klaar(); }
+      }, 50);
     }
     function start() {
-      if (!ctx) bouw();
-      ctx.resume(); aan = true; volgende = Math.max(volgende, ctx.currentTime + .1);
-      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(.5, ctx.currentTime + 4);
-      clearInterval(timer); plan(); timer = setInterval(plan, 400); zet();
+      const a = speler(); aan = true; zet();
+      const p = a.play();
+      if (p && p.catch) p.catch(() => { aan = false; zet(); });
+      naar(VOL, 3000);
     }
     function stop() {
-      aan = false; zet(); if (!ctx) return;
-      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
-      setTimeout(() => { if (!aan) { clearInterval(timer); ctx.suspend(); } }, 1100);
+      aan = false; zet(); if (!audio) return;
+      naar(0, 800, () => { if (!aan) audio.pause(); });
     }
     const knop = document.createElement("button");
     knop.type = "button"; knop.className = "muziek";
@@ -2404,14 +2388,12 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
     function zet() { knop.classList.toggle("aan", aan); knop.setAttribute("aria-pressed", String(aan)); knop.setAttribute("aria-label", aan ? "Muziek uitzetten" : "Rustige muziek aanzetten"); knop.querySelector(".mz-t").textContent = aan ? "Muziek uit" : "Muziek aan"; }
     zet();
     knop.addEventListener("click", (e) => { e.stopPropagation(); if (aan) { stop(); localStorage.setItem(KEY, "uit"); } else { start(); localStorage.setItem(KEY, "aan"); } });
-    const keuze = localStorage.getItem(KEY);
-    if (keuze === "aan") {
-      // eerder toestemming gegeven: start zacht bij de eerste klik (browsers vereisen een klik)
+    if (localStorage.getItem(KEY) === "aan") {
+      // eerder aangezet: start zacht bij de eerste klik (browsers vereisen een klik)
       const eerste = () => { ["pointerdown", "keydown"].forEach((ev) => removeEventListener(ev, eerste, true)); if (!aan && localStorage.getItem(KEY) === "aan") start(); };
       ["pointerdown", "keydown"].forEach((ev) => addEventListener(ev, eerste, true));
     }
-    /* geen pop-up meer: enkel de kleine knop (nieuw ontwerp 19/12/2026) */
-    document.addEventListener("visibilitychange", () => { if (!ctx || !aan) return; document.hidden ? ctx.suspend() : ctx.resume(); });
+    document.addEventListener("visibilitychange", () => { if (!audio || !aan) return; document.hidden ? audio.pause() : audio.play().catch(() => {}); });
   })();
 
 
