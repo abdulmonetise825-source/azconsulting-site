@@ -531,3 +531,46 @@ html[dir=rtl] .az-uitn b { margin: 0 0 8px 28px; }
 @media (max-width: 760px) { .az-uitn { left: 12px; right: 12px; width: auto; bottom: 86px; } html[dir=rtl] .az-uitn { right: 12px; } }
 @media (prefers-reduced-motion: reduce) { .az-uitn { transition: none; } }
 .az-m-cta #azAccMenu { width: 100%; }
+
+/* ==========================================================================
+   Gsm en tablet: duidelijke menubalk (eigenaar 20/12/2026)
+   Rij 1: logo, account, mandje, knop "Menu". Rij 2: alle menu-items zichtbaar.
+   ========================================================================== */
+.az-mbar { display: none; }
+.az-burger-t { display: none; }
+@media (max-width: 980px) {
+  :root { --nav-h: 118px; }
+  .az-head { height: var(--nav-h); background: #fff; border-bottom: 1px solid var(--az-line); }
+  .az-head-in { height: 68px; }
+  .az-mbar {
+    display: flex; align-items: center; gap: 6px; height: 50px; padding: 0 14px;
+    border-top: 1px solid var(--az-line); background: #fff;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .az-mbar::-webkit-scrollbar { display: none; }
+  .az-mbar a { flex: none; display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; font: 600 .98rem/1 var(--az-sans); color: #2b2620; background: var(--az-cream); white-space: nowrap; }
+  .az-mbar a.on { background: var(--az-ink); color: #fff; }
+  .az-mbar a.cta { background: var(--az-gold); color: var(--az-ink); }
+  .az-head.menu-open .az-mbar { display: none; }
+  .az-head.menu-open { height: 68px; }
+  .az-links { top: 68px; }
+  /* knop "Menu" met tekst */
+  .az-burger { display: inline-grid !important; grid-template-columns: 18px auto; grid-template-rows: auto auto; column-gap: 9px; row-gap: 5px; align-content: center; width: auto !important; height: 44px !important; padding: 0 18px 0 16px; border-radius: 999px; }
+  .az-burger i { grid-column: 1; }
+  .az-burger-t { display: block; grid-column: 2; grid-row: 1 / 3; align-self: center; color: #fff; font: 600 .98rem/1 var(--az-sans); }
+  /* taal: in het menu i.p.v. in de kop */
+  .az-actions .az-taal { display: none !important; }
+  .az-links .az-taal-m { display: inline-flex !important; align-self: flex-start; margin: 6px 0 10px; }
+  .az-links .az-taal-m button { min-width: 48px !important; height: 44px !important; font-size: .95rem !important; }
+  .az-icon { width: 44px; height: 44px; }
+  .az-logo img { width: 40px; height: 40px; }
+}
+@media (min-width: 981px) { .az-links .az-taal-m { display: none !important; } }
+@media (max-width: 360px) { .az-burger { padding: 0 14px 0 12px; } .az-mbar a { padding: 0 13px; } }
+@media (max-width: 980px) {
+  .az-burger { grid-template-rows: 2px 2px; row-gap: 5px; }
+  .az-burger i { width: 18px; height: 2px; }
+  .az-burger i:first-of-type { grid-row: 1; } .az-burger i:last-of-type { grid-row: 2; }
+  .az-head.menu-open .az-burger i:first-of-type { transform: translateY(3.5px) rotate(45deg); }
+  .az-head.menu-open .az-burger i:last-of-type { transform: translateY(-3.5px) rotate(-45deg); }
+}

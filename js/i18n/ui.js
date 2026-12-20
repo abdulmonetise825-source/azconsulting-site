@@ -10,6 +10,7 @@
 ["Afspraak maken", "Prendre rendez-vous", "Termin vereinbaren", "حجز موعد"],
 ["AZ Consulting, naar de startpagina", "AZ Consulting, vers la page d'accueil", "AZ Consulting, zur Startseite", "AZ Consulting، إلى الصفحة الرئيسية"],
 ["Hoofdmenu", "Menu principal", "Hauptmenü", "القائمة الرئيسية"],
+["Snelmenu", "Menu rapide", "Schnellmenü", "قائمة سريعة"],
 ["Mijn account", "Mon compte", "Mein Konto", "حسابي"],
 ["Winkelmandje openen", "Ouvrir le panier", "Warenkorb öffnen", "فتح سلة التسوق"],
 ["Menu", "Menu", "Menü", "القائمة"],

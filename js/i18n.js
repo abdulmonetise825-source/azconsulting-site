@@ -10,7 +10,7 @@
   "use strict";
   var TALEN = [["nl", "NL", "Nederlands"], ["fr", "FR", "Français"], ["de", "DE", "Deutsch"], ["ar", "ع", "العربية"]];
   var BESTANDEN = ["ui", "home", "diensten", "shop", "vacature", "afspraak", "juridisch"];
-  var VERSIE = "6";
+  var VERSIE = "7";
   var q = new URLSearchParams(location.search).get("lang");
   var taal = (q || localStorage.getItem("az_taal") || "nl").toLowerCase();
   if (!TALEN.some(function (t) { return t[0] === taal; })) taal = "nl";

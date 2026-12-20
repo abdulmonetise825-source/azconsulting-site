@@ -105,3 +105,29 @@
     setTimeout(() => d.querySelector("input")?.focus({ preventScroll: true }), 500);
   });
 })();
+
+/* ---------- gsm: vaste menubalk onder het logo + knop "Menu" met tekst (20/12/2026) ---------- */
+(() => {
+  const head = document.querySelector(".az-head"), links = document.getElementById("navLinks");
+  if (!head || !links || head.querySelector(".az-mbar")) return;
+  const bar = document.createElement("nav");
+  bar.className = "az-mbar"; bar.setAttribute("aria-label", "Snelmenu");
+  links.querySelectorAll(":scope > a").forEach((a) => { const c = a.cloneNode(true); c.removeAttribute("id"); bar.appendChild(c); });
+  const af = document.createElement("a"); af.href = "afspraak.html"; af.className = "cta"; af.textContent = "Afspraak maken"; bar.appendChild(af);
+  head.appendChild(bar);
+  const on = bar.querySelector(".on"); if (on) bar.scrollLeft = Math.max(0, on.offsetLeft - 16);
+  const btn = document.getElementById("menuBtn");
+  if (btn && !btn.querySelector(".az-burger-t")) { const t = document.createElement("span"); t.className = "az-burger-t"; t.textContent = "Menu"; btn.appendChild(t);
+    new MutationObserver(() => { t.textContent = head.classList.contains("menu-open") ? "Sluiten" : "Menu"; }).observe(head, { attributes: true, attributeFilter: ["class"] }); }
+  // taalkeuze ook bovenaan het geopende menu (op gsm staat ze niet in de kop)
+  const zetTaal = () => {
+    const src = document.querySelector(".az-actions .az-taal"); if (!src || links.querySelector(".az-taal")) return;
+    const kopie = src.cloneNode(true); kopie.classList.add("az-taal-m");
+    kopie.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      try { localStorage.setItem("az_taal", b.lang); } catch (e) {}
+      const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.toString();
+    }));
+    links.prepend(kopie);
+  };
+  zetTaal(); setTimeout(zetTaal, 300); document.addEventListener("DOMContentLoaded", zetTaal);
+})();
