@@ -2409,19 +2409,8 @@ const item = addToestel(p, { term: st.term, k: st.k, verz: st.v, opslag: opslage
       // eerder toestemming gegeven: start zacht bij de eerste klik (browsers vereisen een klik)
       const eerste = () => { ["pointerdown", "keydown"].forEach((ev) => removeEventListener(ev, eerste, true)); if (!aan && localStorage.getItem(KEY) === "aan") start(); };
       ["pointerdown", "keydown"].forEach((ev) => addEventListener(ev, eerste, true));
-    } else if (!keuze) {
-      // nog niets gekozen: vriendelijk toestemming vragen
-      const vraag = document.createElement("div");
-      vraag.className = "mz-vraag"; vraag.setAttribute("role", "dialog"); vraag.setAttribute("aria-label", "Muziek");
-      vraag.innerHTML = `<span class="mz-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p>Rustige muziek tijdens uw bezoek?</p><button type="button" class="mz-ja">Ja, graag</button><button type="button" class="mz-nee">Nee</button>`;
-      document.body.appendChild(vraag); knop.hidden = true;
-      setTimeout(() => vraag.classList.add("show"), 3000);
-      vraag.addEventListener("click", (e) => {
-        const ja = e.target.closest(".mz-ja"), nee = e.target.closest(".mz-nee"); if (!ja && !nee) return;
-        localStorage.setItem(KEY, ja ? "aan" : "uit"); if (ja) start();
-        vraag.classList.remove("show"); setTimeout(() => { vraag.remove(); knop.hidden = false; }, 400);
-      });
     }
+    /* geen pop-up meer: enkel de kleine knop (nieuw ontwerp 19/12/2026) */
     document.addEventListener("visibilitychange", () => { if (!ctx || !aan) return; document.hidden ? ctx.suspend() : ctx.resume(); });
   })();
 

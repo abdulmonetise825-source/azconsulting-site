@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AZ Consulting — Minder betalen voor internet, gsm en energie</title>
   <meta name="description" content="Kosteloos advies over internet, tv, mobiel en energie, overal in België. Wij vergelijken en bekijken of een overstap nodig is. Thuis of online.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#14110d">
   <link rel="canonical" href="https://azconsulting.be/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://azconsulting.be/">
@@ -18,11 +18,13 @@
   <link rel="icon" href="assets/az-monogram.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/style.css?v=103">
   <link rel="stylesheet" href="css/sjabloon.css?v=22">
   <link rel="stylesheet" href="css/orange.css?v=4">
   <link rel="stylesheet" href="css/orange2.css?v=10">
+  <link rel="stylesheet" href="css/az.css?v=18">
+            <script src="js/i18n.js?v=5"></script>
 </head>
 <body data-page="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -83,381 +85,282 @@
   </defs>
 </svg>
 
-<header class="nav ob-head" id="nav">
-  <div class="ob-top"><div class="wrap">
-    <nav class="ob-top-l" aria-label="Doelgroep"><a href="index.html" class="on">Particulieren</a><a href="diensten.html#packs">Packs</a><a href="shop.html">Shop</a><a href="over-ons.html">Kom jij ons versterken?</a></nav>
-    <div class="ob-top-r"><a href="tel:+32486453079">0486 45 30 79</a><a href="tel:+32466059552">0466 05 95 52</a><a href="#" data-wa>WhatsApp</a></div>
-  </div></div>
-  <div class="wrap ob-main">
-    <a href="index.html" class="ob-logo" aria-label="AZ Consulting — naar de startpagina"><img src="assets/az-monogram.png" alt=""><span>consulting</span></a>
-    <button class="menu-btn ob-menu" id="menuBtn" aria-label="Menu" aria-expanded="false"><span class="ob-burger"><i></i><i></i><i></i></span><span class="ob-menu-l">Menu</span></button>
-    <nav class="nav-links ob-mm" id="navLinks" aria-label="Hoofdmenu">
-      <div class="ob-mm-item is-first">
-        <a class="ob-mm-top" href="diensten.html#packs"><span>Packs</span><button type="button" class="ob-mm-tg" aria-label="Open Packs">›</button></a>
-        <div class="ob-mm-sub"><b>Packs</b><a href="diensten.html#pack-start">Internet + 1 gsm</a><a href="diensten.html#pack-giga">Giga-internet + 1 gsm</a><a href="diensten.html#pack-gezin">Gezin: internet + tv + 2 gsm's</a><a href="diensten.html#pakketten">Stel uw pack samen</a></div>
-      </div>
-      <div class="ob-mm-item">
-        <a class="ob-mm-top" href="diensten.html#mobiel"><span>Mobiel</span><button type="button" class="ob-mm-tg" aria-label="Open Mobiel">›</button></a>
-        <div class="ob-mm-sub"><b>Mobiel</b><a href="diensten.html#sim-12">Sim-only 12 GB</a><a href="diensten.html#sim-70">Sim-only 70 GB</a><a href="diensten.html#sim-140">Sim-only 140 GB</a><a href="diensten.html#sim-onbeperkt">Onbeperkt mobiel</a><a href="diensten.html#esim">eSIM</a><a href="diensten.html#herlaadkaart">Herlaadkaart</a></div>
-      </div>
-      <div class="ob-mm-item">
-        <a class="ob-mm-top" href="diensten.html#internet"><span>Internet</span><button type="button" class="ob-mm-tg" aria-label="Open Internet">›</button></a>
-        <div class="ob-mm-sub"><b>Internet</b><a href="diensten.html#internet-300">Internet tot 300 Mbps</a><a href="diensten.html#internet-giga">Giga-internet tot 1 Gbps</a><a href="diensten.html#flybox-5g">5G-Flybox voor thuis</a><a href="diensten.html#wifi-versterker">Wifi-versterkers</a></div>
-      </div>
-      <div class="ob-mm-item">
-        <a class="ob-mm-top" href="diensten.html#tv"><span>Tv</span><button type="button" class="ob-mm-tg" aria-label="Open Tv">›</button></a>
-        <div class="ob-mm-sub"><b>Tv</b><a href="diensten.html#tv-app">Tv via app</a><a href="diensten.html#tv-decoder">Digitale tv met decoder</a><a href="diensten.html#tv-netflix">Tv met Netflix</a></div>
-      </div>
-      <div class="ob-mm-item">
-        <a class="ob-mm-top" href="diensten.html#energie"><span>Energie</span><button type="button" class="ob-mm-tg" aria-label="Open Energie">›</button></a>
-        <div class="ob-mm-sub"><b>Energie</b><a href="diensten.html#elektriciteit">Stroom variabel (Mega)</a><a href="diensten.html#groene-stroom">Stroom vast (Mega)</a><a href="diensten.html#aardgas">Gas variabel (Mega)</a><a href="diensten.html#aardgas-vast">Gas vast (Mega)</a><a href="diensten.html#energie-advies">Zonnepanelen & advies</a></div>
-      </div>
-      <div class="ob-mm-item">
-        <a class="ob-mm-top" href="shop.html"><span>Toestellen</span><button type="button" class="ob-mm-tg" aria-label="Open Toestellen">›</button></a>
-        <div class="ob-mm-sub"><b>Toestellen</b><a href="shop.html#shop/smartphone">Smartphones</a><a href="shop.html#shop/tablet">Tablets</a><a href="shop.html#shop/laptop">Laptops</a><a href="shop.html#shop/tv">Televisies</a><a href="shop.html#shop/gaming">Gaming</a><a href="shop.html#shop/internet">Flybox & wifi</a><a href="shop.html">Alle toestellen</a></div>
-      </div>
-      <div class="ob-mm-item">
-        <a class="ob-mm-top" href="besparen.html"><span>Besparen</span><button type="button" class="ob-mm-tg" aria-label="Open Besparen">›</button></a>
-        <div class="ob-mm-sub"><b>Besparen</b><a href="besparen.html">Bereken uw besparing</a><a href="diensten.html#factuur">Upload uw factuur</a><a href="afspraak.html">Plan een kosteloos gesprek</a></div>
-      </div>
-      <div class="ob-mm-item">
-        <a class="ob-mm-top" href="over-ons.html"><span>Kom jij ons versterken?</span><button type="button" class="ob-mm-tg" aria-label="Open Kom jij ons versterken?">›</button></a>
-        <div class="ob-mm-sub"><b>Kom jij ons versterken?</b><a href="over-ons.html#vacatures">Vacatures</a><a href="over-ons.html#journey-stappen">Uw AZ Journey in 5 stappen</a><a href="over-ons.html#solliciteer">Solliciteer nu</a><a href="over-ons.html#over-ons">Wie zijn wij</a></div>
-      </div>
-      <div class="ob-mm-item">
-        <a class="ob-mm-top" href="afspraak.html"><span>Hulp & contact</span><button type="button" class="ob-mm-tg" aria-label="Open Hulp & contact">›</button></a>
-        <div class="ob-mm-sub"><b>Hulp & contact</b><a href="afspraak.html">Afspraak maken</a><a href="tel:+32486453079">Bel 0486 45 30 79</a><a href="tel:+32466059552">Bel 0466 05 95 52</a><a href="mailto:info@azconsulting.be">E-mail info@azconsulting.be</a></div>
-      </div>
+<header class="az-head" id="nav">
+  <div class="wrap az-head-in">
+    <a href="index.html" class="az-logo" aria-label="AZ Consulting, naar de startpagina"><img src="assets/az-monogram.png" alt="" width="42" height="42"><span><b>AZ</b> Consulting</span></a>
+    <nav class="az-links" id="navLinks" aria-label="Hoofdmenu">
+      <a href="diensten.html">Diensten</a><a href="diensten.html#packs">Packs</a><a href="shop.html">Shop</a><a href="besparen.html">Besparen</a><a href="over-ons.html">Over ons</a>
+      <div class="az-m-only az-m-cta"><a href="afspraak.html" class="btn btn-primary">Plan een kosteloos gesprek</a><a href="tel:+32486453079" class="btn btn-light">Bel 0486 45 30 79</a></div>
     </nav>
-    <form class="ob-search" action="shop.html" role="search"><label class="sr-only" for="obQ">Zoeken</label><input id="obQ" name="q" type="search" placeholder="Zoeken"><button type="submit" aria-label="Zoeken"><svg><use href="#i-search"/></svg></button></form>
-    <div class="nav-right">
-      <button class="cart-btn ob-cart" id="cartBtn" aria-label="Winkelmandje openen">
-        <svg><use href="#i-bag"/></svg><span class="cart-lbl">Mandje</span><span class="badge" id="cartCount"></span>
-      </button>
-      <a href="afspraak.html" class="ob-zone"><span class="ob-av"><svg><use href="#i-calendar"/></svg></span><span>Afspraak maken</span></a>
+    <div class="az-actions">
+      <a class="az-tel" href="tel:+32486453079" aria-label="Bel 0486 45 30 79"><svg aria-hidden="true"><use href="#i-phone"/></svg><span>0486 45 30 79</span></a>
+      <a class="az-icon" href="account.html" aria-label="Mijn account"><svg aria-hidden="true"><use href="#i-user"/></svg></a>
+      <button class="az-icon" id="cartBtn" type="button" aria-label="Winkelmandje openen"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="az-badge" id="cartCount"></span></button>
+      <a href="afspraak.html" class="btn btn-primary az-cta">Afspraak maken</a>
+      <button class="az-burger" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><i></i><i></i></button>
     </div>
   </div>
-  <div class="ob-dim" aria-hidden="true"></div>
 </header>
 
 <main>
-<!-- 1. Grote carrousel met thumbnails (zoals orange.be) -->
-<section class="hero3 ob-hero" id="home" aria-roledescription="carrousel" aria-label="Uitgelicht">
-  <div class="ob-slides" id="obSlides">
-    <article class="ob-slide is-on" data-i="0" aria-label="1 van 4">
-      <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="assets/video/hero.jpg" aria-hidden="true"><source src="assets/video/hero.mp4" type="video/mp4"></video>
-      <div class="wrap ob-slide-in">
-        <p class="eyebrow">Onafhankelijk advies · overal in België</p>
-        <h1 class="h1">Minder betalen voor internet, mobiel en energie.</h1>
-        <p class="lead">Wij vergelijken uw huidige kosten en bekijken of een overstap nodig is, of dat wij u bij uw huidige provider een goedkoper tarief kunnen aanbieden.</p>
-        <div class="hero-actions">
-          <a href="afspraak.html" class="btn btn-primary">Plan een kosteloos gesprek <span class="arrow"><svg><use href="#i-arrow"/></svg></span></a>
-          <a href="besparen.html" class="btn btn-light">Bereken uw besparing</a>
-        </div>
-        <ul class="checks">
-          <li><svg><use href="#i-check"/></svg>Kosteloos advies</li>
-          <li><svg><use href="#i-check"/></svg>Overstap of beter tarief</li>
-          <li><svg><use href="#i-check"/></svg>Bij u thuis of online</li>
-        </ul>
-        <a href="shop.html#shop/smartphone" class="hero-promo" id="heroPromo" hidden></a>
-        <a href="#vrienden" class="hero-promo vr-pill" id="heroVr" hidden></a>
+<!-- 1. Hero: één duidelijke boodschap -->
+<section class="az-hero az-on-dark" id="home">
+  <video autoplay muted loop playsinline preload="metadata" poster="assets/video/hero.jpg" aria-hidden="true"><source src="assets/video/hero.mp4" type="video/mp4"></video>
+  <div class="wrap">
+    <div class="az-hero-in">
+      <p class="eyebrow">Onafhankelijk advies &middot; overal in België</p>
+      <h1 class="h1">Minder betalen voor internet, mobiel en <em>energie.</em></h1>
+      <p class="lead">Wij vergelijken uw huidige kosten en zoeken het voordeligste tarief: bij een nieuwe provider of bij uw huidige.</p>
+      <div class="az-hero-actions">
+        <a href="afspraak.html" class="btn btn-primary">Plan een kosteloos gesprek <svg aria-hidden="true"><use href="#i-right"/></svg></a>
+        <a href="besparen.html" class="btn btn-light">Bereken uw besparing</a>
       </div>
-    </article>
-    <article class="ob-slide" data-i="1" aria-label="2 van 4">
-      <img class="ob-bg" src="assets/diensten/mobiel.jpg" alt="" loading="lazy">
-      <div class="wrap ob-slide-in">
-        <h2 class="h1">Mobiel <span class="ob-acc">70 GB</span></h2>
-        <p class="lead">Onbeperkt bellen en sms'en, 5G tot 1 Gbps en uw nummer blijft behouden.</p>
-        <div class="ob-price"><span class="ob-tag">Meest gekozen</span><s>€23/maand</s><b>€16,99</b><small>/maand</small></div>
-        <a href="diensten.html#sim-70" class="btn btn-primary">Ik ga ervoor</a>
-      </div>
-    </article>
-    <article class="ob-slide" data-i="2" aria-label="3 van 4">
-      <img class="ob-bg" src="assets/diensten/packs.jpg" alt="" loading="lazy">
-      <div class="wrap ob-slide-in">
-        <h2 class="h1">Internet <span class="ob-acc">+ Mobiel</span></h2>
-        <p class="lead">Giga-internet tot 1 Gbps met een gsm van 140 GB. Korting levenslang, gratis opstart.</p>
-        <div class="ob-price"><span class="ob-tag">Topdeal</span><span class="ob-vanaf">Vanaf</span><b>€51,63</b><small>/maand</small></div>
-        <a href="diensten.html#pack-giga" class="btn btn-primary">Ik kies mijn pack</a>
-      </div>
-    </article>
-    <article class="ob-slide" data-i="3" aria-label="4 van 4">
-      <img class="ob-bg" src="assets/stock/bills.jpg" alt="" loading="lazy">
-      <div class="wrap ob-slide-in">
-        <h2 class="h1">Uw factuur <span class="ob-acc">vergeleken</span></h2>
-        <p class="lead">Upload een foto of PDF van uw factuur en ontvang uw persoonlijke vergelijking per e-mail.</p>
-        <div class="ob-price"><span class="ob-tag">Gratis</span><b>5</b><small>minuten</small></div>
-        <a href="diensten.html#factuur" class="btn btn-primary">Factuur uploaden</a>
-      </div>
-    </article>
-  </div>
-  <div class="wrap ob-thumbs-wrap">
-    <div class="ob-nav-arrows"><button type="button" data-ob="-1" aria-label="Vorige">‹</button><button type="button" data-ob="1" aria-label="Volgende">›</button></div>
-    <div class="ob-thumbs" id="obThumbs">
-      <button type="button" class="is-on" data-go="0"><img src="assets/video/hero.jpg" alt=""><span>Minder betalen</span></button>
-      <button type="button" data-go="1"><img src="assets/diensten/mobiel.jpg" alt=""><span>Mobiel 70 GB</span></button>
-      <button type="button" data-go="2"><img src="assets/diensten/packs.jpg" alt=""><span>Internet + Mobiel</span></button>
-      <button type="button" data-go="3"><img src="assets/stock/bills.jpg" alt=""><span>Factuur vergelijken</span></button>
+      <ul class="az-hero-checks">
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Kosteloos advies</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Wij regelen de overstap</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Bij u thuis of online</li>
+      </ul>
+      <a href="shop.html#shop/smartphone" class="hero-promo" id="heroPromo" hidden></a>
+      <a href="#welkomst" class="hero-promo" id="heroVr" hidden></a>
     </div>
   </div>
 </section>
 
-<!-- 2. Promobalk -->
-<section class="ob-sec ob-sec-tight">
+<!-- 2. Vertrouwen -->
+<section class="az-trust" aria-label="Waarom AZ Consulting">
   <div class="wrap">
-    <a class="ob-promo" href="#welkomst">
-      <img src="assets/stock/finances.jpg" alt="" loading="lazy">
-      <div><b>Welkomstgeschenk: <span class="ob-acc">tot €200 korting</span> op uw eerstvolgende factuur</b>
-        <span>Na uw kosteloos gesprek ontvangt u een welkomstgeschenk. Het bedrag hangt af van het aantal diensten dat u bij ons onderbrengt.</span></div>
-      <span class="btn btn-primary btn-sm">Bekijk het geschenk</span>
-    </a>
+    <ul>
+      <li><svg aria-hidden="true"><use href="#i-euro"/></svg><span><b>Kosteloos</b> advies, zonder verplichting</span></li>
+      <li><svg aria-hidden="true"><use href="#i-user"/></svg><span><b>Eén vast</b> aanspreekpunt</span></li>
+      <li><svg aria-hidden="true"><use href="#i-handshake"/></svg><span><b>Wij regelen</b> de volledige overstap</span></li>
+      <li><svg aria-hidden="true"><use href="#i-pin"/></svg><span><b>Overal</b> in België</span></li>
+    </ul>
   </div>
 </section>
 
-<!-- 3. Aanbod op maat: lijstkaart + carrousel -->
-<section class="ob-sec" id="wat">
+<!-- 3. Diensten -->
+<section class="az-sec" id="wat">
   <div class="wrap">
-    <p class="eyebrow">Onze diensten</p>
-    <h2 class="h2">Waarmee wij u helpen</h2>
-    <p class="lead ob-lead">Dezelfde diensten die u vandaag hebt, aan een lagere prijs.</p>
-    <div class="ob-offer">
-      <div class="ob-list">
-        <small>Wat u ook nodig hebt,</small>
-        <b><span class="ob-acc">AZ Consulting</span> regelt het voor u</b>
-        <ul>
-          <li><a href="diensten.html#packs">Packs</a></li>
-          <li><a href="diensten.html#mobiel">Gsm-abonnementen</a></li>
-          <li><a href="diensten.html#internet">Internet</a></li>
-          <li><a href="diensten.html#tv">Tv</a></li>
-          <li><a href="diensten.html#energie">Energie</a></li>
-          <li><a href="shop.html">Smartphones</a></li>
-        </ul>
+    <div class="az-head-row az-in">
+      <div>
+        <p class="eyebrow">Onze diensten</p>
+        <h2 class="h2">Dezelfde diensten, <em>een lagere prijs</em></h2>
       </div>
-      <div class="ob-rail" id="obRail">
-        <a class="ob-card" href="diensten.html#internet"><span class="ob-badge">Vanaf €38,99/maand</span><img src="assets/diensten/internet.jpg" alt="" loading="lazy"><b>Internet en tv</b><span>Snel internet en televisie, zonder te veel te betalen.</span><em>Ontdek internet en tv</em></a>
-        <a class="ob-card" href="diensten.html#mobiel"><span class="ob-badge">Vanaf €10,99/maand</span><img src="assets/diensten/mobiel.jpg" alt="" loading="lazy"><b>Mobiel</b><span>Sim-only of met toestel, voor het hele gezin.</span><em>Ontdek de abonnementen</em></a>
-        <a class="ob-card" href="diensten.html#energie"><span class="ob-badge">Mega vanaf 18,89 c€/kWh</span><img src="assets/diensten/energie.jpg" alt="" loading="lazy"><b>Energie</b><span>Elektriciteit en gas bij een voordelige leverancier.</span><em>Ontdek energie</em></a>
-        <a class="ob-card" href="diensten.html#packs"><span class="ob-badge">Levenslange korting</span><img src="assets/diensten/packs.jpg" alt="" loading="lazy"><b>Packs</b><span>Internet en gsm samen: hoe meer u combineert, hoe meer u bespaart.</span><em>Mijn pack samenstellen</em></a>
-        <a class="ob-card" href="shop.html"><span class="ob-badge">Ook in afbetaling</span><img src="assets/stock/phone-hand.jpg" alt="" loading="lazy"><b>Toestellen</b><span>Smartphones, televisies en laptops, ook in afbetaling.</span><em>Naar de shop</em></a>
-      </div>
+      <p class="lead">Kies waar u op wilt besparen. Wij vergelijken en regelen de rest.</p>
     </div>
-    <div class="ob-rail-ctl"><span class="ob-progress"><i id="obProg"></i></span><button type="button" data-rail="-1" aria-label="Vorige">‹</button><button type="button" data-rail="1" aria-label="Volgende">›</button></div>
-  </div>
-</section>
-
-<!-- 4. Smartphones -->
-<section class="ob-sec ob-alt">
-  <div class="wrap ob-phones">
-    <img src="assets/products/apple-iphone-17-pro/kosmisch-oranje/1.jpg" alt="iPhone 17 Pro" loading="lazy">
-    <div>
-      <p class="eyebrow">Smartphones</p>
-      <h2 class="h2">De bekendste merken, ook in afbetaling</h2>
-      <p class="lead">De nieuwste iPhones, Samsung Galaxy en HONOR. Betaal in één keer of gespreid over 12, 24 of 36 maanden, zonder rente.</p>
-      <div class="ob-brands">
-        <a href="shop.html?q=iphone">Apple</a><a href="shop.html?q=galaxy">Samsung</a><a href="shop.html?q=honor">HONOR</a>
-      </div>
-      <a href="shop.html#shop/smartphone" class="btn btn-primary">Alle smartphones</a>
+    <div class="az-svc">
+      <a class="az-svc-card az-in" href="diensten.html#internet"><img src="assets/diensten/internet.jpg" alt="" loading="lazy">
+        <div class="az-svc-body"><span class="az-svc-price">Vanaf €38,99/maand</span><h3>Internet en tv</h3><p>Snel internet en televisie, zonder te veel te betalen.</p><span class="az-svc-link">Ontdek internet en tv <svg aria-hidden="true"><use href="#i-right"/></svg></span></div></a>
+      <a class="az-svc-card az-in" href="diensten.html#mobiel" style="--i:1"><img src="assets/diensten/mobiel.jpg" alt="" loading="lazy">
+        <div class="az-svc-body"><span class="az-svc-price">Vanaf €10,99/maand</span><h3>Mobiel</h3><p>Sim-only of met toestel, voor het hele gezin.</p><span class="az-svc-link">Ontdek de abonnementen <svg aria-hidden="true"><use href="#i-right"/></svg></span></div></a>
+      <a class="az-svc-card az-in" href="diensten.html#energie" style="--i:2"><img src="assets/diensten/energie.jpg" alt="" loading="lazy">
+        <div class="az-svc-body"><span class="az-svc-price">Mega vanaf 18,89 c€/kWh</span><h3>Energie</h3><p>Elektriciteit en gas bij een voordelige leverancier.</p><span class="az-svc-link">Ontdek energie <svg aria-hidden="true"><use href="#i-right"/></svg></span></div></a>
+      <a class="az-svc-card wide az-in" href="diensten.html#packs"><img src="assets/diensten/packs.jpg" alt="" loading="lazy">
+        <div class="az-svc-body"><span class="az-svc-price">Levenslange korting</span><h3>Packs</h3><p>Internet en gsm samen: hoe meer u combineert, hoe meer u bespaart.</p><span class="az-svc-link">Stel uw pack samen <svg aria-hidden="true"><use href="#i-right"/></svg></span></div></a>
+      <a class="az-svc-card wide az-in" href="shop.html" style="--i:1"><img src="assets/stock/phone-hand.jpg" alt="" loading="lazy">
+        <div class="az-svc-body"><span class="az-svc-price">Ook in afbetaling</span><h3>Toestellen</h3><p>Smartphones, televisies en laptops van de bekendste merken.</p><span class="az-svc-link">Naar de shop <svg aria-hidden="true"><use href="#i-right"/></svg></span></div></a>
     </div>
   </div>
 </section>
 
-<!-- 5. Waarmee kunnen we u helpen? -->
-<section class="ob-sec">
+<!-- 4. Werkwijze -->
+<section class="az-sec az-dark" id="werkwijze">
   <div class="wrap">
-    <p class="eyebrow">Hulp</p>
-    <h2 class="h2">Waarmee kunnen we u helpen?</h2>
-    <div class="ob-help">
-      <a href="afspraak.html"><svg><use href="#i-calendar"/></svg><b>Plan een kosteloos gesprek</b><i>›</i></a>
-      <a href="diensten.html#factuur"><svg><use href="#i-upload"/></svg><b>Upload uw factuur</b><i>›</i></a>
-      <a href="besparen.html"><svg><use href="#i-euro"/></svg><b>Bereken uw besparing</b><i>›</i></a>
-      <button type="button" data-callback><svg><use href="#i-phone"/></svg><b>Bel mij gratis terug</b><i>›</i></button>
-      <a href="#" data-wa><svg><use href="#i-wa"/></svg><b>Chat via WhatsApp</b><i>›</i></a>
-      <a href="shop.html"><svg><use href="#i-bag"/></svg><b>Bekijk de shop</b><i>›</i></a>
+    <div class="az-head-row az-in">
+      <div>
+        <p class="eyebrow">Werkwijze</p>
+        <h2 class="h2">In drie stappen <em>minder betalen</em></h2>
+      </div>
+      <a href="afspraak.html" class="btn btn-primary">Plan uw gesprek <svg aria-hidden="true"><use href="#i-right"/></svg></a>
     </div>
-  </div>
-</section>
-
-<!-- 6. Werkwijze -->
-<section class="ob-sec ob-alt" id="werkwijze">
-  <div class="wrap">
-    <p class="eyebrow">Werkwijze</p>
-    <h2 class="h2">In drie stappen</h2>
-    <ol class="steps3">
-      <li><span class="step-n">1</span><b>Kosteloos gesprek</b><span>Bij u thuis of online. Houd uw recente facturen bij de hand.</span></li>
-      <li><span class="step-n">2</span><b>Vergelijking</b><span>U ontvangt een duidelijk voorstel met uw nieuwe maandprijs.</span></li>
-      <li><span class="step-n">3</span><b>Overstap of beter tarief</b><span>Wij bekijken of een overstap nodig is, of dat wij u bij uw huidige provider een goedkoper tarief kunnen aanbieden. Stapt u over, dan regelen wij alles.</span></li>
+    <ol class="az-steps">
+      <li class="az-in"><span class="n">01</span><b>Kosteloos gesprek</b><span>Bij u thuis of online. Houd uw recente facturen bij de hand.</span></li>
+      <li class="az-in" style="--i:1"><span class="n">02</span><b>Duidelijke vergelijking</b><span>U ontvangt een helder voorstel met uw nieuwe maandprijs.</span></li>
+      <li class="az-in" style="--i:2"><span class="n">03</span><b>Wij regelen alles</b><span>Een overstap of een beter tarief bij uw huidige provider: u hoeft niets zelf te doen.</span></li>
     </ol>
   </div>
 </section>
 
-<!-- 7. Adviseur (tekst links, ronde foto's rechts) -->
-<section class="ob-sec" id="adviseur">
-  <div class="wrap ob-split">
-    <div>
-      <p class="eyebrow">Uw adviseur</p>
-      <h2 class="h2">Eén vast aanspreekpunt</h2>
-      <p class="lead">Omer Rashid begeleidt u persoonlijk, van het eerste gesprek tot na de overstap. Ook nadien blijft hij uw contactpersoon.</p>
-      <a href="over-ons.html#over-ons" class="btn btn-primary">Meer over ons</a>
-    </div>
-    <div class="ob-circles">
-      <img src="assets/founder-3.jpg" alt="Omer Rashid, oprichter van AZ Consulting" loading="lazy">
-      <img src="assets/founder-2.jpg" alt="" loading="lazy">
-    </div>
-  </div>
-</section>
-
-<!-- 8. Altijd goed geholpen (mozaïek) -->
-<section class="ob-sec ob-alt">
+<!-- 5. Topaanbod -->
+<section class="az-sec az-cream" id="aanbod">
   <div class="wrap">
-    <div class="ob-on"><h2 class="h2">Altijd goed geholpen</h2><span class="ob-on-pill">AZ</span></div>
-    <p class="lead ob-lead">Eerlijk advies, een volledige overstap en één vast aanspreekpunt: zo helpen wij elke klant.</p>
-    <div class="ob-mosaic">
-      <a class="m1" href="afspraak.html"><img src="assets/stock/videocall.jpg" alt="" loading="lazy"><span><b class="ob-acc">100%</b><b>Kosteloos advies</b><em>Plan een gesprek</em></span></a>
-      <a class="m2" href="diensten.html"><img src="assets/stock/kitchen.jpg" alt="" loading="lazy"><span><b class="ob-acc">100%</b><b>Wij regelen alles</b><em>Ontdek onze diensten</em></span></a>
-      <a class="m3" href="#welkomst"><img src="assets/savings.jpg" alt="" loading="lazy"><span><b class="ob-acc">100%</b><b>Persoonlijk</b><em>Bekijk alle voordelen</em></span></a>
+    <div class="az-head-row az-in">
+      <div>
+        <p class="eyebrow">Topaanbod</p>
+        <h2 class="h2">Meest gekozen <em>door onze klanten</em></h2>
+      </div>
+      <a href="diensten.html" class="btn btn-light">Alle prijzen bekijken</a>
     </div>
-  </div>
-</section>
-
-<!-- 8b. Beoordelingen: enkel echte klanten (js/data/reviews.js) -->
-<section class="ob-sec" id="beoordelingen">
-  <div class="wrap">
-    <p class="eyebrow">Beoordelingen</p>
-    <h2 class="h2">Wat klanten over ons zeggen</h2>
-    <div id="rvSamen" class="rv-samen" hidden></div>
-    <div id="rvLijst" class="rv-lijst"></div>
-    <details class="rv-form-wrap" id="rvFormWrap">
-      <summary class="btn btn-primary">Schrijf een beoordeling</summary>
-      <form id="rvForm" class="rv-form" novalidate>
-        <fieldset class="rv-sterren" aria-label="Uw score">
-          <legend>Uw score</legend>
-          <input type="radio" name="sterren" id="rv5" value="5" required><label for="rv5" title="5 sterren">★</label>
-          <input type="radio" name="sterren" id="rv4" value="4"><label for="rv4" title="4 sterren">★</label>
-          <input type="radio" name="sterren" id="rv3" value="3"><label for="rv3" title="3 sterren">★</label>
-          <input type="radio" name="sterren" id="rv2" value="2"><label for="rv2" title="2 sterren">★</label>
-          <input type="radio" name="sterren" id="rv1" value="1"><label for="rv1" title="1 ster">★</label>
-        </fieldset>
-        <div class="rv-rij">
-          <label>Voornaam en eerste letter achternaam<input name="naam" required maxlength="40" placeholder="bv. Sarah V."></label>
-          <label>Gemeente (optioneel)<input name="gemeente" maxlength="40"></label>
+    <div class="az-deals">
+      <article class="az-deal az-in">
+        <span class="az-deal-tag">Meest gekozen</span>
+        <h3>Mobiel 70 GB</h3>
+        <p>Onbeperkt bellen en sms'en, 5G tot 1 Gbps en uw nummer blijft behouden.</p>
+        <div class="az-deal-price"><b>€16,99</b><small>/maand</small><s>€23/maand</s></div>
+        <a href="diensten.html#sim-70" class="btn btn-dark">Ik ga ervoor</a>
+      </article>
+      <article class="az-deal az-in" style="--i:1">
+        <span class="az-deal-tag">Topdeal</span>
+        <h3>Internet + Mobiel</h3>
+        <p>Giga-internet tot 1 Gbps met een gsm van 140 GB. Korting levenslang, gratis opstart.</p>
+        <div class="az-deal-price"><span class="vanaf">Vanaf</span><b>€51,63</b><small>/maand</small></div>
+        <a href="diensten.html#pack-giga" class="btn btn-dark">Kies mijn pack</a>
+      </article>
+      <article class="az-deal az-deal-phone az-in" style="--i:2">
+        <div>
+          <span class="az-deal-tag">Smartphones</span>
+          <h3>De bekendste merken</h3>
+          <p>Betaal in één keer of gespreid over 12, 24 of 36 maanden, zonder rente.</p>
+          <div class="az-brands"><a href="shop.html?q=iphone">Apple</a><a href="shop.html?q=galaxy">Samsung</a><a href="shop.html?q=honor">HONOR</a></div>
+          <a href="shop.html#shop/smartphone" class="btn btn-primary">Alle smartphones</a>
         </div>
-        <label>Waarmee hebben wij u geholpen?
-          <select name="dienst" required><option value="">Kies…</option><option>Internet</option><option>Mobiel</option><option>Internet + mobiel</option><option>Tv</option><option>Energie</option><option>Toestel uit de shop</option><option>Iets anders</option></select>
-        </label>
-        <label>Uw ervaring<textarea name="tekst" required minlength="20" maxlength="600" rows="4"></textarea></label>
-        <label class="rv-check"><input type="checkbox" name="toestemming" value="ja" required> Ik ben klant van AZ Consulting en ga akkoord dat mijn beoordeling met voornaam op de website verschijnt.</label>
-        <button type="submit" class="btn btn-primary">Verstuur beoordeling</button>
-        <p class="fineprint">Wij publiceren elke echte beoordeling, ook kritische. Wij passen de tekst niet aan.</p>
-      </form>
-    </details>
+        <figure><img src="assets/products/apple-iphone-17-pro/kosmisch-oranje/1.jpg" alt="iPhone 17 Pro" loading="lazy"></figure>
+      </article>
+    </div>
   </div>
 </section>
 
-<!-- 9. Welkomstgeschenk (tekst behouden) -->
-<section class="ob-sec" id="welkomst">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Welkomstgeschenk</p>
-      <h2 class="h2">Tot €200 korting op uw eerstvolgende factuur</h2>
-      <p class="lead">Na uw kosteloos gesprek ontvangt u een welkomstgeschenk als u ons enkele mensen aanbeveelt die we mogen contacteren. Het bedrag hangt af van het aantal diensten dat u bij ons onderbrengt.</p>
+<!-- 6. Adviseur -->
+<section class="az-sec" id="adviseur">
+  <div class="wrap az-split">
+    <figure class="az-photo az-in">
+      <img src="assets/founder-3.jpg" alt="Omer Rashid, oprichter van AZ Consulting" loading="lazy">
+      <figcaption><span><b>Omer Rashid</b><span>Oprichter en uw adviseur</span></span><a href="#" data-wa aria-label="Stuur Omer een WhatsApp-bericht"><svg aria-hidden="true"><use href="#i-wa"/></svg></a></figcaption>
+    </figure>
+    <div class="az-in" style="--i:1">
+      <p class="eyebrow">Uw adviseur</p>
+      <h2 class="h2">Eén vast <em>aanspreekpunt</em></h2>
+      <p class="lead">Omer Rashid begeleidt u persoonlijk, van het eerste gesprek tot na de overstap. Ook nadien blijft hij uw contactpersoon.</p>
+      <ul class="az-facts">
+        <li><b>Persoonlijk</b><span>Geen callcenter, altijd dezelfde persoon.</span></li>
+        <li><b>Eerlijk</b><span>Is een overstap niet nodig, dan zeggen wij dat.</span></li>
+        <li><b>Volledig</b><span>Wij regelen de opzeg en de aansluiting.</span></li>
+      </ul>
+      <a href="over-ons.html#over-ons" class="btn btn-dark">Meer over ons</a>
     </div>
-    <div class="welkomst">
-      <ol class="welkomst-tabel" aria-label="Welkomstgeschenk per aantal diensten">
+  </div>
+</section>
+
+<!-- 7. Beoordelingen: enkel echte klanten (js/data/reviews.js) -->
+<section class="az-sec az-cream" id="beoordelingen">
+  <div class="wrap az-reviews">
+    <aside class="az-rv-side az-in">
+      <p class="eyebrow">Beoordelingen</p>
+      <h2 class="h2">Wat klanten <em>zeggen</em></h2>
+      <div id="rvSamen" class="rv-samen" hidden></div>
+      <div class="az-rv-score"><span class="az-stars" aria-hidden="true">★★★★★</span><small>Uw ervaring telt</small></div>
+      <p>Bent u door ons geholpen? Vertel andere klanten hoe het was. Het duurt één minuut.</p>
+      <a href="#rvFormWrap" class="btn btn-primary" data-rv-open>Schrijf een beoordeling</a>
+      <p class="az-rv-honest"><svg aria-hidden="true"><use href="#i-shield"/></svg><span>Enkel echte klanten. Wij publiceren elke beoordeling, ook kritische, en passen niets aan.</span></p>
+    </aside>
+    <div class="az-rv-main">
+      <div id="rvLijst" class="rv-lijst"></div>
+      <details class="rv-form-wrap" id="rvFormWrap">
+        <summary>Schrijf een beoordeling</summary>
+        <form id="rvForm" class="rv-form" novalidate>
+          <fieldset class="rv-sterren" aria-label="Uw score">
+            <legend>Uw score</legend>
+            <input type="radio" name="sterren" id="rv5" value="5" required><label for="rv5" title="5 sterren">★</label>
+            <input type="radio" name="sterren" id="rv4" value="4"><label for="rv4" title="4 sterren">★</label>
+            <input type="radio" name="sterren" id="rv3" value="3"><label for="rv3" title="3 sterren">★</label>
+            <input type="radio" name="sterren" id="rv2" value="2"><label for="rv2" title="2 sterren">★</label>
+            <input type="radio" name="sterren" id="rv1" value="1"><label for="rv1" title="1 ster">★</label>
+          </fieldset>
+          <div class="rv-rij">
+            <label>Voornaam en eerste letter achternaam<input name="naam" required maxlength="40" placeholder="bv. Sarah V." autocomplete="off"></label>
+            <label>Gemeente (optioneel)<input name="gemeente" maxlength="40"></label>
+          </div>
+          <label>Waarmee hebben wij u geholpen?
+            <select name="dienst" required><option value="">Kies…</option><option>Internet</option><option>Mobiel</option><option>Internet + mobiel</option><option>Tv</option><option>Energie</option><option>Toestel uit de shop</option><option>Iets anders</option></select>
+          </label>
+          <label>Uw ervaring<textarea name="tekst" required minlength="20" maxlength="600" rows="4"></textarea></label>
+          <label class="rv-check"><input type="checkbox" name="toestemming" value="ja" required> Ik ben klant van AZ Consulting en ga akkoord dat mijn beoordeling met voornaam op de website verschijnt.</label>
+          <button type="submit" class="btn btn-primary">Verstuur beoordeling</button>
+        </form>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Welkomstgeschenk -->
+<section class="az-sec" id="welkomst">
+  <div class="wrap az-gift">
+    <div class="az-in">
+      <p class="eyebrow">Welkomstgeschenk</p>
+      <h2 class="h2">Tot <em>€200 korting</em> op uw eerstvolgende factuur</h2>
+      <p class="lead">Na uw kosteloos gesprek ontvangt u een welkomstgeschenk als u ons enkele mensen aanbeveelt die we mogen contacteren.</p>
+    </div>
+    <div class="az-in" style="--i:1">
+      <ol class="az-gift-table" aria-label="Welkomstgeschenk per aantal diensten">
         <li><span>1 dienst</span><b>€10</b></li>
         <li><span>2 diensten</span><b>€50</b></li>
         <li><span>3 diensten</span><b>€100</b></li>
-        <li><span>4 diensten of meer</span><b>€200</b></li>
+        <li><span>4 of meer</span><b>€200</b></li>
       </ol>
-      <div class="welkomst-extra">
-        <span class="ico"><svg><use href="#i-gift"/></svg></span>
-        <div>
-          <b>Wordt iemand die u aanbeval klant?</b>
-          <p>Dan krijgt u per nieuwe klant levenslang 20% tot 30% korting op één van uw abonnementen.</p>
-        </div>
-      </div>
+      <div class="az-gift-extra"><svg aria-hidden="true"><use href="#i-gift"/></svg><div><b>Wordt iemand die u aanbeval klant?</b><p>Dan krijgt u per nieuwe klant levenslang 20% tot 30% korting op één van uw abonnementen.</p></div></div>
+      <p class="az-gift-note">Het bedrag ligt vooraf vast en hangt af van het aantal diensten (internet, tv, mobiel, energie) dat u bij ons onderbrengt. De korting wordt verrekend met uw eerstvolgende factuur na de overstap. De mensen die u aanbeveelt, moeten akkoord zijn dat we hen contacteren.</p>
     </div>
-    <p class="fineprint welkomst-fp">Geen kansspel: het bedrag ligt vooraf vast. Diensten zijn internet, tv, mobiel en energie. De korting wordt verrekend met uw eerstvolgende factuur na de overstap. De mensen die u aanbeveelt, moeten akkoord zijn dat we hen contacteren.</p>
   </div>
 </section>
 
-<!-- 10. Acties: verborgen op vraag van de eigenaar (18/12/2026) -->
-<section class="section acties" id="acties" hidden>
+<!-- verborgen: acties en vriendenactie (op vraag van de eigenaar, 18/12/2026) -->
+<section class="section acties" id="acties" hidden><div class="wrap"><div class="act-welkom" id="actWelkom" hidden></div><div class="act-grid" id="actGrid"></div></div></section>
+<section class="section vr" id="vrienden" hidden><div class="wrap" id="vrInner"></div></section>
+
+<!-- 9. Slot -->
+<section class="az-sec-tight" style="padding-top:0">
   <div class="wrap">
-    <div class="section-head">
-      <span class="eyebrow reveal">Acties &amp; voordelen</span>
-      <h2 class="display h2 reveal">
-        <span class="serif">Klant worden</span>
-        <span class="accent">loont meteen.</span>
-      </h2>
-    </div>
-    <div class="act-welkom reveal" id="actWelkom" hidden></div>
-    <div class="act-grid" id="actGrid"></div>
-  </div>
-</section>
-<section class="section vr" id="vrienden" hidden>
-  <div class="wrap" id="vrInner"></div>
-</section>
-
-<section class="cta-band">
-  <video class="bg-video" autoplay muted loop playsinline preload="metadata" poster="assets/video/cta.jpg" aria-hidden="true"><source src="assets/video/cta.mp4" type="video/mp4"></video>
-  <div class="wrap cta-band-in">
-    <div>
-      <h2 class="h2">Klaar om minder te betalen?</h2>
-      <p>Plan een kosteloos gesprek of neem rechtstreeks contact met ons op.</p>
-    </div>
-    <div class="hero-actions">
-      <a href="afspraak.html" class="btn btn-primary">Plan een gesprek <span class="arrow"><svg><use href="#i-arrow"/></svg></span></a>
-      <a href="#" class="btn btn-light" data-wa>Contact via WhatsApp</a>
+    <div class="az-final az-in">
+      <div>
+        <h2 class="h2">Klaar om <em>minder te betalen?</em></h2>
+        <p>Plan een kosteloos gesprek of neem rechtstreeks contact met ons op.</p>
+      </div>
+      <div class="az-final-actions">
+        <a href="afspraak.html" class="btn btn-primary">Plan een kosteloos gesprek <svg aria-hidden="true"><use href="#i-right"/></svg></a>
+        <a href="#" class="btn btn-light" data-wa>Contact via WhatsApp</a>
+        <div class="az-final-tel"><a href="tel:+32486453079">0486 45 30 79</a><a href="tel:+32466059552">0466 05 95 52</a></div>
+      </div>
     </div>
   </div>
 </section>
 </main>
 
-<footer class="footer ob-foot" id="contact">
+<footer class="az-foot" id="contact">
   <div class="wrap">
-    <div class="ob-foot-grid">
+    <div class="az-foot-grid">
+      <div class="az-foot-brand">
+        <a href="index.html" class="az-logo"><img src="assets/az-monogram.png" alt="" width="42" height="42"><span><b>AZ</b> Consulting</span></a>
+        <p>Kosteloos en onafhankelijk advies over internet, tv, mobiel en energie, overal in België.</p>
+        <div class="socials" id="socials"></div>
+      </div>
       <div>
         <h5>Ons aanbod</h5>
         <ul>
           <li><a href="diensten.html#packs">Packs</a></li>
           <li><a href="diensten.html#mobiel">Mobiel</a></li>
-          <li><a href="diensten.html#internet">Internet</a></li>
-          <li><a href="diensten.html#tv">Tv</a></li>
+          <li><a href="diensten.html#internet">Internet en tv</a></li>
           <li><a href="diensten.html#energie">Energie</a></li>
           <li><a href="shop.html">Smartphones en toestellen</a></li>
         </ul>
       </div>
       <div>
-        <h5>Onze diensten</h5>
-        <ul>
-          <li><a href="diensten.html#factuur">Factuur vergelijken</a></li>
-          <li><a href="besparen.html">Besparing berekenen</a></li>
-          <li><a href="afspraak.html">Afspraak maken</a></li>
-          <li><a href="diensten.html#pakketten">Pakket samenstellen</a></li>
-        </ul>
-      </div>
-      <div>
         <h5>AZ Consulting</h5>
         <ul>
-          <li><a href="over-ons.html">Kom jij ons versterken?</a></li>
-          <li><a href="over-ons.html#vacatures">Vacatures</a></li>
-          <li><a href="privacy.html">Privacyverklaring</a></li>
-          <li><a href="cookiebeleid.html">Cookiebeleid</a></li>
-          <li><a href="voorwaarden.html">Algemene voorwaarden</a></li>
+          <li><a href="besparen.html">Bereken uw besparing</a></li>
+          <li><a href="diensten.html#factuur">Factuur vergelijken</a></li>
+          <li><a href="over-ons.html">Over ons</a></li>
+          <li><a href="over-ons.html#vacatures">Kom jij ons versterken?</a></li>
         </ul>
       </div>
       <div>
         <h5>Contact</h5>
         <ul id="footContact"></ul>
-        <h5 class="ob-follow">Volg ons</h5>
-        <div class="socials" id="socials"></div>
       </div>
     </div>
-    <div class="footer-bottom">
-      <img src="assets/az-monogram.png" alt="" class="ob-foot-logo">
-      <span>© <span id="year"></span> AZ Consulting. Alle rechten voorbehouden.</span>
-      <span id="footVat"></span>
-      <span>AZ Consulting is een onafhankelijke verkoper. Merknamen zijn eigendom van hun respectieve eigenaars.</span>
+    <div class="az-foot-bottom">
+      <span>&copy; <span id="year"></span> AZ Consulting &middot; <span id="footVat"></span></span>
+      <nav aria-label="Juridisch"><a href="privacy.html">Privacy</a><a href="cookiebeleid.html">Cookies</a><a href="voorwaarden.html">Voorwaarden</a></nav>
+      <span>Onafhankelijke verkoper. Merknamen zijn eigendom van hun eigenaars.</span>
     </div>
   </div>
 </footer>
@@ -536,8 +439,8 @@
 <script src="js/data/diensten.js?v=5"></script>
 <script src="js/data/reviews.js?v=1"></script>
 <script src="js/data/photo-credits.js?v=18"></script>
-<script src="js/main.js?v=78"></script>
-<script src="js/orange.js?v=3"></script>
+<script src="js/main.js?v=79"></script>
+<script src="js/orange.js?v=4"></script>
 <script type="module" src="js/account.js?v=2"></script>
 </body>
 </html>

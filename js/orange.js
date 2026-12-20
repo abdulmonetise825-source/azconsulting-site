@@ -89,3 +89,19 @@
     });
   })();
 })();
+
+/* ---------- nieuw ontwerp (19/12/2026): rustig verschijnen + beoordeling openen ---------- */
+(() => {
+  const els = [...document.querySelectorAll(".az-in")];
+  if (els.length && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("az-rv-js");
+    const io = new IntersectionObserver((it) => it.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("is-in"); else io.observe(el); });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rv-open]"); if (!b) return;
+    const d = document.getElementById("rvFormWrap"); if (!d) return;
+    e.preventDefault(); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => d.querySelector("input")?.focus({ preventScroll: true }), 500);
+  });
+})();
