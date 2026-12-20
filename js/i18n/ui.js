@@ -50,6 +50,12 @@
 ["Uw vraag", "Votre question", "Ihre Frage", "سؤالك"],
 ["Versturen", "Envoyer", "Senden", "إرسال"],
 ["Sluiten", "Fermer", "Schließen", "إغلاق"],
+["Inloggen", "Se connecter", "Anmelden", "تسجيل الدخول"],
+["Account aanmaken", "Créer un compte", "Konto erstellen", "إنشاء حساب"],
+["Inloggen of account aanmaken", "Se connecter ou créer un compte", "Anmelden oder Konto erstellen", "تسجيل الدخول أو إنشاء حساب"],
+["Maak gratis uw account aan", "Créez gratuitement votre compte", "Erstellen Sie kostenlos Ihr Konto", "أنشئ حسابك مجانًا"],
+["Volg uw aanvragen op één plek. Bij een volgende aanvraag staan uw gegevens al klaar.", "Suivez vos demandes en un seul endroit. Lors de votre prochaine demande, vos données sont déjà prêtes.", "Verfolgen Sie Ihre Anfragen an einem Ort. Bei Ihrer nächsten Anfrage sind Ihre Daten schon bereit.", "تابع طلباتك في مكان واحد. في طلبك القادم ستكون بياناتك جاهزة."],
+
 ["Getuigenis", "Témoignage", "Erfahrungsbericht", "شهادة"],
 ["Stappen", "Étapes", "Schritte", "الخطوات"],
 ["Zoeken", "Rechercher", "Suchen", "بحث"],

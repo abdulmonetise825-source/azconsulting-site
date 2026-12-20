@@ -71,13 +71,56 @@ async function start() {
   });
 }
 
-/* ---------- kop: "Mijn account" of "Inloggen" in de bovenbalk ---------- */
+/* ---------- kop: "Inloggen" of "Mijn account" (nieuw ontwerp 20/12/2026) ---------- */
 function werkKopBij() {
-  const r = $(".ob-top-r"); if (!r) return;
-  let a = $("#obAcc");
-  if (!a) { a = document.createElement("a"); a.id = "obAcc"; r.prepend(a); }
-  a.href = "account.html";
-  a.textContent = AUTH._user ? `Mijn account${AUTH._profiel?.voornaam ? " (" + AUTH._profiel.voornaam + ")" : ""}` : "Inloggen / account aanmaken";
+  const naam = AUTH._user ? (AUTH._profiel?.voornaam || "Mijn account") : "Inloggen";
+  const label = AUTH._user ? "Mijn account" : "Inloggen of account aanmaken";
+  // icoon rechtsboven: krijgt een tekst op grote schermen
+  document.querySelectorAll('.az-actions a[href="account.html"]').forEach((a) => {
+    a.classList.add("az-acc"); a.classList.toggle("is-in", !!AUTH._user); a.setAttribute("aria-label", label);
+    let t = a.querySelector(".az-acc-t"); if (!t) { t = document.createElement("span"); t.className = "az-acc-t"; a.appendChild(t); }
+    t.textContent = naam;
+  });
+  // gsm-menu: knop bovenaan de actieknoppen
+  const cta = $(".az-m-cta");
+  if (cta) {
+    let m = $("#azAccMenu");
+    if (!m) { m = document.createElement("a"); m.id = "azAccMenu"; m.className = "btn btn-dark"; m.href = "account.html"; cta.prepend(m); }
+    m.textContent = AUTH._user ? "Mijn account" : "Inloggen of account aanmaken";
+  }
+  // oude bovenbalk (mocht die ergens nog staan)
+  const r = $(".ob-top-r");
+  if (r) {
+    let a = $("#obAcc");
+    if (!a) { a = document.createElement("a"); a.id = "obAcc"; r.prepend(a); }
+    a.href = "account.html"; a.textContent = AUTH._user ? "Mijn account" : "Inloggen / account aanmaken";
+  }
+}
+
+/* ---------- uitnodiging: klant meteen een account voorstellen (eigenaar 20/12/2026)
+   Rustig kaartje linksonder, één keer per 14 dagen, nooit voor wie al ingelogd is
+   en nooit op de accountpagina. ---------- */
+function uitnodiging() {
+  const KEY = "az_acc_uitnodiging";
+  if (!AUTH.actief || AUTH._user || /account\.html/.test(location.pathname)) return;
+  try { const t = +localStorage.getItem(KEY); if (t && Date.now() - t < 14 * 864e5) return; } catch {}
+  const onthoud = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
+  setTimeout(() => {
+    if (AUTH._user || document.querySelector(".basket[aria-hidden=false], .az-head.menu-open")) return;
+    const k = document.createElement("aside");
+    k.className = "az-uitn"; k.setAttribute("role", "dialog"); k.setAttribute("aria-labelledby", "azUitnT");
+    k.innerHTML = `<button type="button" class="az-uitn-x" aria-label="Sluiten">&times;</button>
+      <b id="azUitnT">Maak gratis uw account aan</b>
+      <p>Volg uw aanvragen op één plek. Bij een volgende aanvraag staan uw gegevens al klaar.</p>
+      <div class="az-uitn-knoppen"><a class="btn btn-primary btn-sm" href="account.html?nieuw=1">Account aanmaken</a><a class="btn btn-light btn-sm" href="account.html">Inloggen</a></div>`;
+    document.body.appendChild(k);
+    requestAnimationFrame(() => k.classList.add("toon"));
+    const weg = () => { onthoud(); k.classList.remove("toon"); setTimeout(() => k.remove(), 300); };
+    k.querySelector(".az-uitn-x").addEventListener("click", weg);
+    k.querySelectorAll("a").forEach((a) => a.addEventListener("click", onthoud));
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && k.isConnected) weg(); });
+    window.addEventListener("az-auth", () => { if (AUTH._user && k.isConnected) weg(); });
+  }, 5000);
 }
 
 /* ---------- pagina account.html ---------- */
@@ -175,4 +218,4 @@ async function tekenMijnAccount(box) {
   } catch { $("#accAanvragen").innerHTML = `<p class="muted">Uw aanvragen konden niet geladen worden.</p>`; }
 }
 
-start().catch(() => { klaarRes(); tekenPagina(); });
+start().then(() => AUTH.klaar).then(uitnodiging).catch(() => { klaarRes(); tekenPagina(); });
