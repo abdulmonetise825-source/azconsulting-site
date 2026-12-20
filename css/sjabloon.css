@@ -192,7 +192,7 @@ main > section:first-child:not(.hero2):not(.hero3):not(.page-hero) { padding-top
 
 /* Wie bewegingen liever beperkt, ziet de stilstaande foto */
 @media (prefers-reduced-motion: reduce) { .hero3 > .bg-video, .page-hero > .bg-video, .cta-band > .bg-video { display: none !important; }
-  .hero3 { background: #14110d url(../assets/video/hero.jpg) center / cover; } }
+  .hero3 { background: #14110d url(../assets/video/hero.jpg?v=hd1) center / cover; } }
 
 /* ---------- Welkomstgeschenk (17/12/2026) ---------- */
 .welkomst { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
